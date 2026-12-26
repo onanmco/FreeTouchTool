@@ -1,0 +1,1 @@
+The enabled three-finger swipe down maps to Minimize window. Each simulated swipe is recognized once. The preview explains that actions are skipped in Settings. The same app remains running and the window stays open and responsive after three attempts. Opening the editor and cancelling works. No new crash report appears.

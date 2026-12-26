@@ -68,6 +68,16 @@ private let actionQueue = DispatchQueue(label: "FreeTouchTool.actions")
 
 @MainActor
 func perform(_ action: Action, report: @escaping @MainActor (String) -> Void) {
+    guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier else {
+        report("No active application.")
+        return
+    }
+    // Accessibility calls targeting this process can enter AppKit directly
+    // on the calling thread. Keep our own UI preview-only for every action.
+    guard pid != ProcessInfo.processInfo.processIdentifier, !NSApp.isActive else {
+        report("Preview only while Settings is active.")
+        return
+    }
     if case .shortcut(let shortcut) = action {
         guard CGPreflightPostEventAccess() else {
             report("Allow Accessibility to send shortcuts.")
@@ -78,10 +88,6 @@ func perform(_ action: Action, report: @escaping @MainActor (String) -> Void) {
     }
     guard AXIsProcessTrusted() else {
         report("Allow Accessibility to control windows.")
-        return
-    }
-    guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier else {
-        report("No active application.")
         return
     }
     actionQueue.async {

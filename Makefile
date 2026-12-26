@@ -40,3 +40,14 @@ session: $(CORE) Sources/Gestures.swift Sources/Preferences.swift Sources/Runtim
 	mkdir -p build
 	$(SWIFTC) $^ -o build/session
 	./build/session
+
+CHECK = build/PreviewCheck.app/Contents
+.PHONY: preview-check
+preview-check:
+	mkdir -p $(CHECK)/MacOS
+	$(SWIFTC) -D PREVIEW_CHECK Sources/*.swift Tests/settings-swipe/Preview.swift -o $(CHECK)/MacOS/PreviewCheck
+	cp Resources/Info.plist $(CHECK)/Info.plist
+	plutil -replace CFBundleIdentifier -string local.freetouchtool.PreviewCheck $(CHECK)/Info.plist
+	plutil -replace CFBundleExecutable -string PreviewCheck $(CHECK)/Info.plist
+	plutil -replace CFBundleName -string PreviewCheck $(CHECK)/Info.plist
+	codesign --force --sign - --timestamp=none build/PreviewCheck.app

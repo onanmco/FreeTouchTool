@@ -39,7 +39,8 @@ does not support Mac App Store distribution.
 - A single tap waits up to 310 milliseconds when its double tap has an
   enabled mapping. Otherwise the first tap fires immediately. Repeated
   contacts in the same movement do not repeat the action.
-- The preview is live. Enabled actions still run while Settings is visible.
+- While Settings is active, gestures only update the preview. Switch to
+  another app to run actions, even with Settings still visible.
   Opening the editor temporarily stops recognition.
 - Use **Pause Gestures** to stop reading the device and **Resume Gestures**
   to reconnect. The menu bar and preview status menu also offer **Launch
