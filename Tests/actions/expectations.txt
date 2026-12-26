@@ -1,0 +1,2 @@
+Exactly one window minimizes for one three-finger tap. The four-finger shortcut opens Find once in both apps. Disabled gestures, typing, scrolling and cursor motion do nothing.
+The preview follows each finger, names the correct gesture and shows the action outcome. Window actions affect only the front window. Unsupported actions give feedback.
