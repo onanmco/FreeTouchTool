@@ -1,0 +1,2 @@
+The row now shows Zoom window without a duplicate.
+Provide independent UI observations for this build.

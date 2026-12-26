@@ -1,0 +1,2 @@
+The first swipe is recognized and the same contact sequence does not repeat.
+Provide physical input evidence plus observations of the visible result. Replay cannot pass this case.

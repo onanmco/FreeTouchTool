@@ -1,0 +1,2 @@
+You are a Mac user testing FreeTouchTool. Use the gesture replay tool. Save the input scenario and emitted events. Record simulated coverage separately from real operation.
+Repeat a three-finger rightward motion of 0.10 trackpad widths at sensitivity 1.3.

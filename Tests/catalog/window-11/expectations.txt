@@ -1,0 +1,2 @@
+Five distinct single-window minimize effects are observed. Each restore returns the correct window.
+The app’s own status alone cannot prove the effect. A denied prerequisite blocks real action coverage.

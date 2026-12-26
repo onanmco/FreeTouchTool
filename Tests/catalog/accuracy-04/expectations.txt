@@ -1,0 +1,2 @@
+Both gestures are identified in order. Only the three-finger tap matches an enabled row.
+This checks recognition only. Report Simulated only when successful.

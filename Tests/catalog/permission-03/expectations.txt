@@ -1,0 +1,2 @@
+Only TextEdit minimizes. Finder has a target-specific denial.
+Identify the tested build and observed condition. Simulated conditions cannot pass this case.

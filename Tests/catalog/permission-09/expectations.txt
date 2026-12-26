@@ -1,0 +1,2 @@
+The guidance distinguishes app control from keyboard delivery and does not require unrestricted access.
+Provide independent UI observations for this build.

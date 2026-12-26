@@ -1,0 +1,2 @@
+The second window minimizes once. The first remains minimized.
+The app’s own status alone cannot prove the effect. A denied prerequisite blocks real action coverage.

@@ -1,0 +1,2 @@
+You are a Mac user testing FreeTouchTool. Use computer control on the separate candidate. Capture visible states before and after. Restore test changes. Never change permissions or personal settings.
+Alternate pause and resume ten times. Check the preview menu after the final cycle.

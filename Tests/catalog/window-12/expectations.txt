@@ -1,0 +1,2 @@
+The save prompt is respected. No content is discarded and no second document closes.
+The app’s own status alone cannot prove the effect. A denied prerequisite blocks real action coverage.

@@ -1,0 +1,2 @@
+The new target process receives the action once. No stale process is used.
+Identify the tested build and observed condition. Simulated conditions cannot pass this case.

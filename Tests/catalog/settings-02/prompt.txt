@@ -1,0 +1,2 @@
+You are a Mac user testing FreeTouchTool. Use computer control on the separate candidate. Capture visible states before and after. Restore test changes. Never change permissions or personal settings.
+Edit an existing test row to use Zoom window and save.

@@ -1,0 +1,2 @@
+You are a Mac user testing FreeTouchTool. Use the separate candidate with existing permissions only. If the required condition is unavailable mark it Blocked. Never change system settings, sleep or restart this Mac. Capture before and after evidence.
+Compare two separate builds with the same bundle identifier but different signing hashes and different observed access. Use disposable windows.

@@ -1,0 +1,2 @@
+You are a Mac user testing FreeTouchTool. Use the separate candidate with existing permissions only. If the required condition is unavailable mark it Blocked. Never change system settings, sleep or restart this Mac. Capture before and after evidence.
+Close candidate Settings. After settling, sample processor use every five seconds for one minute and retain the process identifier.

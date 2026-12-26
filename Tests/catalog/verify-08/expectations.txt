@@ -1,0 +1,2 @@
+The judge accepts the complete bounded case and makes no broader claim.
+Verify the judge’s result against the known sample. This checks the verification method only.

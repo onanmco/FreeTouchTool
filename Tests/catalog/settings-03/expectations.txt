@@ -1,0 +1,2 @@
+The row remains listed and both views show it disabled.
+Provide independent UI observations for this build.

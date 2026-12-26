@@ -25,7 +25,7 @@ build/FreeTouchTool.icns: Tools/Icon.swift
 app: $(APP)/Contents/MacOS/FreeTouchTool
 	codesign --verify --strict $(APP)
 
-$(APP)/Contents/MacOS/FreeTouchTool: $(wildcard Sources/*.swift) Resources/Info.plist build/FreeTouchTool.icns LICENSE Makefile
+$(APP)/Contents/MacOS/FreeTouchTool: $(wildcard Sources/*.swift) Resources/Info.plist build/FreeTouchTool.icns LICENSE
 	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
 	$(SWIFTC) Sources/*.swift -o $@
 	cp Resources/Info.plist $(APP)/Contents/
@@ -51,3 +51,7 @@ preview-check:
 	plutil -replace CFBundleExecutable -string PreviewCheck $(CHECK)/Info.plist
 	plutil -replace CFBundleName -string PreviewCheck $(CHECK)/Info.plist
 	codesign --force --sign - --timestamp=none build/PreviewCheck.app
+
+.PHONY: sanity regression verify
+sanity regression verify: app
+	python3 Tools/verify.py $@

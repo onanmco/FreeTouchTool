@@ -1,0 +1,2 @@
+The new permission is detected without rebuilding and the target alone minimizes.
+Identify the tested build and observed condition. Simulated conditions cannot pass this case.

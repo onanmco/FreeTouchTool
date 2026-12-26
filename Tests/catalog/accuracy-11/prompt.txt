@@ -1,0 +1,2 @@
+You are a Mac user testing FreeTouchTool. Use the separate candidate and disposable windows only. Require real trackpad contacts, with no request for user help. If unavailable mark this case Blocked. Leave permissions and system settings untouched.
+Swipe down steadily with three fingers for about one second, then hold before lifting.

@@ -1,0 +1,2 @@
+FreeTouchTool stays responsive, reports an unavailable or unconfirmed result and never repeats the action.
+Identify the tested build and observed condition. Simulated conditions cannot pass this case.

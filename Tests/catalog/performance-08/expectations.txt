@@ -1,0 +1,2 @@
+The original candidate process remains responsive and no matching crash report appears.
+Identify the tested build and observed condition. Simulated conditions cannot pass this case.

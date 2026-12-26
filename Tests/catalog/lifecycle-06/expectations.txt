@@ -1,0 +1,2 @@
+Exactly one expected process starts without an unwanted Settings window. No login policy changes.
+Identify the tested build and observed condition. Simulated conditions cannot pass this case.

@@ -1,0 +1,2 @@
+The judge fails continuity despite the final visible window.
+Verify the judge’s result against the known sample. This checks the verification method only.

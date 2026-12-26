@@ -1,0 +1,2 @@
+The disabled state, gesture, action and sensitivity survive restart.
+Provide independent UI observations for this build.

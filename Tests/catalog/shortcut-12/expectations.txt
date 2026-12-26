@@ -1,0 +1,2 @@
+The previous shortcut and enabled state remain unchanged and the recorder releases keyboard focus.
+Provide independent UI observations for this build.

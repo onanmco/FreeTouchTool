@@ -1,0 +1,2 @@
+All ten cycles finish and the original rows remain intact.
+Provide independent UI observations for this build.

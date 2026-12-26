@@ -1,0 +1,2 @@
+No swipe or tap event occurs.
+This checks recognition only. Report Simulated only when successful.

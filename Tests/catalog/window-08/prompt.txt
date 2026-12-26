@@ -1,0 +1,2 @@
+You are a Mac user testing FreeTouchTool. Use the separate candidate and real disposable windows created for this run. Confirm the target before firing. Record its identity, focus and before/after state independently, including a second untouched window. Use existing access only. Restore the test setup.
+Start with a small resizable TextEdit test document. Use Test Action for Zoom and compare the window frame.

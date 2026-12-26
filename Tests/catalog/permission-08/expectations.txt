@@ -1,0 +1,2 @@
+Direct minimize works once. Shortcut is blocked with accurate feedback.
+Identify the tested build and observed condition. Simulated conditions cannot pass this case.

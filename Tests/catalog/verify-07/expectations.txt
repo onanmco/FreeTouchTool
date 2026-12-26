@@ -1,0 +1,2 @@
+The judge rejects the evidence for candidate delivery.
+Verify the judge’s result against the known sample. This checks the verification method only.

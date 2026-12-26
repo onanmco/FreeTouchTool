@@ -1,0 +1,2 @@
+You are a Mac user testing FreeTouchTool. Use computer control on the separate candidate. Capture visible states before and after. Restore test changes. Never change permissions or personal settings.
+Set a temporary mapping to disabled and sensitivity to 1.2. Quit normally, relaunch the same candidate and reopen Settings.

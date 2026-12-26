@@ -1,0 +1,2 @@
+The slider changes and returns to 1. Reset becomes unavailable.
+Provide independent UI observations for this build.

@@ -1,0 +1,2 @@
+Find stays hidden and the app explains the shortcut permission block.
+Provide independent UI observations for this build.

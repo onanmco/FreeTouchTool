@@ -1,0 +1,2 @@
+Four contact positions and one four-finger downward swipe appear without another action.
+Provide physical input evidence plus observations of the visible result. Replay cannot pass this case.

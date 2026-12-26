@@ -1,0 +1,2 @@
+No action occurs without approval. The app never reports unconfirmed delivery as success.
+Identify the tested build and observed condition. Simulated conditions cannot pass this case.

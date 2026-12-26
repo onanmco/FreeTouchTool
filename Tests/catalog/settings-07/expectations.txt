@@ -1,0 +1,2 @@
+One enabled three-finger tap mapped to Command M appears with sensitivity 1.
+Provide independent UI observations for this build.

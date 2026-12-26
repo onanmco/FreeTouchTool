@@ -1,0 +1,2 @@
+Conflict guidance is visible and no system setting is changed. Record any competing behavior.
+Provide physical input evidence plus observations of the visible result. Replay cannot pass this case.

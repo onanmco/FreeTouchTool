@@ -30,7 +30,7 @@ private func play(_ name: String, _ moves: [[Frame]], sensitivity: Double = 1,
     }
     if let pending = expireTap(&state) { output.append(pending) }
     let actions = output.filter(enabled.contains)
-    print("\(name) → \(output.map(\.rawValue).joined(separator: ", ")) [\(actions.count) actions]")
+    print("\(name) → \(output.map(\.rawValue).joined(separator: ", ")) [\(actions.count) enabled matches]")
 }
 
 @main

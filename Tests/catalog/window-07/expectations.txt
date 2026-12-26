@@ -1,0 +1,2 @@
+The window closes without deleting the folder or affecting the second window.
+The app’s own status alone cannot prove the effect. A denied prerequisite blocks real action coverage.

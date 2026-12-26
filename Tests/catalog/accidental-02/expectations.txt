@@ -1,0 +1,2 @@
+The pointer moves normally and no gesture action fires.
+Provide physical input evidence plus observations of the visible result. Replay cannot pass this case.

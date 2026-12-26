@@ -1,0 +1,2 @@
+Only the temporary row disappears. Existing rows keep their actions.
+Provide independent UI observations for this build.

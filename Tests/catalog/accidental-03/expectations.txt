@@ -1,0 +1,2 @@
+Only normal scrolling occurs without pinch or rotation actions.
+Provide physical input evidence plus observations of the visible result. Replay cannot pass this case.

@@ -1,0 +1,2 @@
+Only Finder minimizes. TextEdit remains visible and a denial identifies it.
+Identify the tested build and observed condition. Simulated conditions cannot pass this case.

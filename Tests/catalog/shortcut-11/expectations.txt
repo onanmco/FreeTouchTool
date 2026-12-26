@@ -1,0 +1,2 @@
+The exact modifiers and key survive reopening. Recording does not launch another command.
+Provide independent UI observations for this build.
