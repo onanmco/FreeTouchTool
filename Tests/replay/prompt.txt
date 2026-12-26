@@ -1,0 +1,1 @@
+As a user checking recognition without hardware, run make replay. Read the simulated session log. Compare each intended motion to the recognized gesture and count actions. Check the quiet session and the sensitivity change.

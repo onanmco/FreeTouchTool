@@ -7,3 +7,8 @@ build/probe: $(CORE) Tools/Probe.swift
 
 probe: build/probe
 	./build/probe 30
+
+replay: $(CORE) Sources/Gestures.swift Tools/Replay.swift
+	mkdir -p build
+	$(SWIFTC) $^ -o build/replay
+	./build/replay

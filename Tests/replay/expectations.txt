@@ -1,0 +1,6 @@
+The default three-finger tap emits one action. Single and double taps for the same count are distinct when both are enabled.
+All 17 gestures match the intended motions once each. A held swipe does not repeat.
+Disabling the four-finger tap leaves the three-finger tap active.
+A scroll, a one-finger move, a long rest and a brief stray contact cause no actions.
+A shorter swipe is recognized only at higher sensitivity.
+These results are simulated and do not verify the device or the destination application.
