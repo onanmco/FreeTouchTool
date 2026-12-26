@@ -1,0 +1,1 @@
+As a laptop owner, with permission to put the Mac to sleep, leave FreeTouchTool active, sleep and wake the Mac, then move a finger and tap with three fingers. Check again with detection paused. Without permission or physical access, report this as untested.

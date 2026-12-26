@@ -1,0 +1,4 @@
+Only Three-finger tap ⌘ M is enabled at first launch. The preview and permission notice are visible without access.
+The editor displays a conflict warning and captures the shortcut without sending it. The new row can be disabled.
+The disabled mapping, shortcut and sensitivity survive a relaunch.
+Editing and removing a mapping work. The final settings have only the original enabled three-finger tap and normal sensitivity.
