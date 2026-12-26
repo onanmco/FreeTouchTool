@@ -7,3 +7,6 @@ recognition. Computer control cannot touch the physical sensor.
 Actual positions, path identifiers, timing and tap counts need a
 physical test. An idle run cannot establish whether delivery works.
 No raw touch samples were saved.
+
+A second idle run of 480 seconds also ended with zero frames. No physical
+interaction took place during either run.
