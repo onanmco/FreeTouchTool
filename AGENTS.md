@@ -7,6 +7,11 @@
 
 ## Testing
 
+- Read and follow [the mandatory testing rules](docs/testing.md) and [the testing method](docs/testing-methodology.md) before making changes.
+- After every substantial change, including to the test tools, run both `make sanity` and `make regression` on the same build. Run `make verify` and complete the independent user checks before reporting success.
+- Verify outcomes in the target app. Logs, simulated gestures, separate test builds and an action request alone cannot prove delivery.
+- Preserve failed evidence, report blocked checks and add a permanent regression case for every defect.
+
 - Test every code change after implementation and before committing. Skip unit tests and test-driven development.
 - Use artificial intelligence agents to test meaningful tasks as real users would.
 - Give each test case its own folder with two text files. Define the user's role and tester instructions in `prompt.txt` and the acceptance criteria in `expectations.txt`.
