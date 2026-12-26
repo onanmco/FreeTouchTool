@@ -1,0 +1,4 @@
+The simulated example reports exactly one three-finger tap.
+The real probe starts the default device and exits cleanly.
+Only physical use can confirm nonzero moving frames and three distinct contacts while another app is active.
+One physical three-finger tap is reported once. No raw positions are logged.

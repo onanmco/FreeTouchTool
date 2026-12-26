@@ -1,0 +1,1 @@
+You are a Mac owner checking trackpad support. In a terminal in the project folder, run ./build/probe --example and then ./build/probe 15. Switch to another app and move one finger, then tap once with three fingers on a physical trackpad if available. Collect the terminal output. Report any input you could not perform.
