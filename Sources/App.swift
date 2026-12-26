@@ -43,6 +43,32 @@ private func setLogin(_ enabled: Bool) {
     }
 }
 
+struct GestureControls: View {
+    @ViewState private var paused = preferences.value.paused
+    @ViewState private var login = GestureControls.loginEnabled()
+
+    private static func loginEnabled() -> Bool {
+        [.enabled, .requiresApproval].contains(SMAppService.mainApp.status)
+    }
+
+    var body: some View {
+        Button(paused ? "Resume Gestures" : "Pause Gestures") {
+            updatePreferences { $0.paused.toggle() }
+        }
+        .onReceive(preferences) { paused = $0.paused }
+        Toggle("Launch at Login", isOn: Binding(
+            get: { login },
+            set: { enabled in
+                setLogin(enabled)
+                login = Self.loginEnabled()
+            }
+        ))
+        .onAppear { login = Self.loginEnabled() }
+        Divider()
+        Button("Quit FreeTouchTool") { NSApp.terminate(nil) }.keyboardShortcut("q")
+    }
+}
+
 @main
 struct FreeTouchTool: App {
     @ViewState private var paused = preferences.value.paused
@@ -55,16 +81,7 @@ struct FreeTouchTool: App {
         MenuBarExtra {
             Button("Settings…") { showSettings() }.keyboardShortcut(",")
             Divider()
-            Button(paused ? "Resume Gestures" : "Pause Gestures") {
-                updatePreferences { $0.paused.toggle() }
-                paused = preferences.value.paused
-            }
-            Toggle("Launch at Login", isOn: Binding(
-                get: { [.enabled, .requiresApproval].contains(SMAppService.mainApp.status) },
-                set: setLogin
-            ))
-            Divider()
-            Button("Quit FreeTouchTool") { NSApp.terminate(nil) }.keyboardShortcut("q")
+            GestureControls()
         } label: {
             Label("FreeTouchTool", systemImage: paused ? "pause.circle" : "hand.tap")
                 .onReceive(preferences) { paused = $0.paused }

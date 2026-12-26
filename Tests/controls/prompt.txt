@@ -1,0 +1,1 @@
+As a user with the Settings window open, open the Listening menu next to Live preview. Check the menu items. Pause, check the preview, then resume and check the preview again. Do not change login settings or permissions. Repeat to check the device reconnects. Leave it Listening.

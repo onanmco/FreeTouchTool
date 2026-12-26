@@ -11,7 +11,9 @@ private struct TrackpadView: View {
                 Spacer()
                 Circle().fill(device == .listening ? Color.green : Color.orange)
                     .frame(width: 7, height: 7)
-                Text(device.label).foregroundStyle(.secondary).font(.callout)
+                Menu(device.label) { GestureControls() }
+                    .menuStyle(.borderlessButton).fixedSize().font(.callout)
+                    .help("Pause or resume gestures, launch at login, or quit")
             }
             ZStack {
                 RoundedRectangle(cornerRadius: 15)

@@ -1,0 +1,1 @@
+The menu contains Pause Gestures, Launch at Login and Quit FreeTouchTool. Pausing displays Paused, the menu changes to Resume Gestures, and resuming restores Listening. Two full cycles succeed without errors.
