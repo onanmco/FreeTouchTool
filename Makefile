@@ -25,11 +25,11 @@ build/FreeTouchTool.icns: Tools/Icon.swift
 app: $(APP)/Contents/MacOS/FreeTouchTool
 	codesign --verify --strict $(APP)
 
-$(APP)/Contents/MacOS/FreeTouchTool: $(wildcard Sources/*.swift) Resources/Info.plist build/FreeTouchTool.icns Makefile
+$(APP)/Contents/MacOS/FreeTouchTool: $(wildcard Sources/*.swift) Resources/Info.plist build/FreeTouchTool.icns LICENSE Makefile
 	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
 	$(SWIFTC) Sources/*.swift -o $@
 	cp Resources/Info.plist $(APP)/Contents/
-	cp build/FreeTouchTool.icns $(APP)/Contents/Resources/
+	cp build/FreeTouchTool.icns LICENSE $(APP)/Contents/Resources/
 	codesign --force --sign - --timestamp=none $(APP)
 
 package: app
