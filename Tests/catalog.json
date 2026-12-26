@@ -48,6 +48,12 @@
     "mode": "verification"
   },
   {
+    "id": "verify-09",
+    "category": "verify",
+    "title": "Truncated or duplicate results",
+    "mode": "verification"
+  },
+  {
     "id": "permission-01",
     "category": "permission",
     "title": "Denied window action",

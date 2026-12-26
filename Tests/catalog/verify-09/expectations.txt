@@ -1,0 +1,1 @@
+Each incomplete or duplicated report is rejected before verdicts are applied. No complete pass or reviewed report is produced for the damaged pair.

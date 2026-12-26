@@ -1,0 +1,1 @@
+You are an independent reviewer. Use a temporary copy of both run folders and a matching review. Remove all results from both copies and run make verify REVIEW=... against the copies. Repeat with one missing result and a duplicated result. Preserve the real reports.

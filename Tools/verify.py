@@ -53,7 +53,7 @@ def suite(name):
     folder.mkdir(parents=True)
     data = json.loads(Path('Tests/catalog.json').read_text())
     cases = {item['id']: item for item in data}
-    if len(cases) < 122 or len(cases) != len(data) or not SANITY <= cases.keys():
+    if len(cases) < 123 or len(cases) != len(data) or not SANITY <= cases.keys():
         raise SystemExit('Invalid catalog')
     binary = APP / 'Contents/MacOS/FreeTouchTool'
     digest = hashlib.sha256(binary.read_bytes()).hexdigest()
@@ -106,10 +106,21 @@ def reconcile(reports, path):
         raise SystemExit('Review must cover both suites')
     binary = APP / 'Contents/MacOS/FreeTouchTool'
     current = hashlib.sha256(binary.read_bytes()).hexdigest()
+    catalog = {case['id']: case for case in json.loads(Path('Tests/catalog.json').read_text())}
+    # Validate both suites before writing either verdict. Empty input would
+    # otherwise satisfy all(), and a duplicate could hide a missing case.
     for report in reports:
+        expected = SANITY if report['suite'] == 'sanity' else set(catalog)
+        rows = report['results']
+        if len(rows) != len(expected) or {row['id'] for row in rows} != expected:
+            raise SystemExit('Incomplete or duplicate case list')
+        for row in rows:
+            if any(row.get(key) != value for key, value in catalog[row['id']].items()):
+                raise SystemExit('Case differs from catalog')
         if (review['sha256'] != current or report['sha256'] != current
                 or review['spec'] != specification() or review['spec'] != report['spec'] or report['run'] not in review['runs']):
             raise SystemExit('Stale review, case list or binary')
+    for report in reports:
         for result in report['results']:
             item = review['cases'].get(result['id'])
             if not item:
@@ -134,7 +145,7 @@ def reconcile(reports, path):
         print(report['suite'], dict(counts))
         out = ROOT / report['run'] / ('reviewed-' + datetime.datetime.now().strftime('%H%M%S%f') + '.json')
         out.write_text(json.dumps(report, indent=2, ensure_ascii=False))
-    return all(r['status'] == 'Passed' or
+    return all((r['status'] == 'Passed' and r['id'] in review['cases']) or
                (r['mode'] == 'simulation' and r['status'] == 'Simulated only' and r['id'] in review['cases'])
                for report in reports for r in report['results'])
 
@@ -143,8 +154,14 @@ if __name__ == '__main__':
     names = ['sanity','regression'] if sys.argv[1] == 'verify' else [sys.argv[1]]
     if sys.argv[1] == 'verify' and os.getenv('REVIEW'):
         path = os.environ['REVIEW']
-        reports = [json.loads((ROOT / run_id / 'report.json').read_text())
-                   for run_id in json.loads(Path(path).read_text())['runs']]
+        reports = []
+        for run_id in json.loads(Path(path).read_text())['runs']:
+            if Path(run_id).name != run_id or run_id in ('', '..'):
+                sys.exit('Invalid run folder')
+            report = json.loads((ROOT / run_id / 'report.json').read_text())
+            if report['run'] != run_id:
+                sys.exit('Report from another run')
+            reports.append(report)
         if not reconcile(reports, path):
             print('INCOMPLETE. See reviewed reports.')
             sys.exit(2)
