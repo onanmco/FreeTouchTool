@@ -12,3 +12,25 @@ replay: $(CORE) Sources/Gestures.swift Tools/Replay.swift
 	mkdir -p build
 	$(SWIFTC) $^ -o build/replay
 	./build/replay
+
+APP = build/FreeTouchTool.app
+.DEFAULT_GOAL := app
+.PHONY: app probe replay package
+
+build/FreeTouchTool.icns: Tools/Icon.swift
+	mkdir -p build/FreeTouchTool.iconset
+	xcrun swift $<
+	iconutil -c icns build/FreeTouchTool.iconset -o $@
+
+app: $(APP)/Contents/MacOS/FreeTouchTool
+	codesign --verify --strict $(APP)
+
+$(APP)/Contents/MacOS/FreeTouchTool: $(wildcard Sources/*.swift) Resources/Info.plist build/FreeTouchTool.icns Makefile
+	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
+	$(SWIFTC) Sources/*.swift -o $@
+	cp Resources/Info.plist $(APP)/Contents/
+	cp build/FreeTouchTool.icns $(APP)/Contents/Resources/
+	codesign --force --sign - --timestamp=none $(APP)
+
+package: app
+	ditto -c -k --keepParent $(APP) build/FreeTouchTool.zip
