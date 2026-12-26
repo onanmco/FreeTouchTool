@@ -75,10 +75,12 @@ private func handle(_ gesture: Gesture) {
 }
 
 @MainActor
-private func receive(_ frame: Frame) {
+func receive(_ frame: Frame) {
     guard !editing, status.value == .listening else { return }
-    if settingsVisible(), frame.contacts.count != preview.value.fingers.count ||
-        frame.time - lastUpdate >= 1.0 / 30 {
+    if !preview.value.fingers.isEmpty && frame.contacts.isEmpty {
+        preview.value.fingers = []
+    } else if settingsVisible(), frame.contacts.count != preview.value.fingers.count ||
+                frame.time - lastUpdate >= 1.0 / 30 {
         preview.value.fingers = frame.contacts
         lastUpdate = frame.time
     }

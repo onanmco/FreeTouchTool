@@ -1,0 +1,3 @@
+The preview receives three simulated fingers and one default Command M request. Disabled and paused taps request no actions. The device restarts on resume.
+A simulated wake restores Listening, followed by one default request. Paused detection stays paused after a simulated wake.
+A single tap waits when double tap is configured. A double tap requests only Zoom window. A later single requests Command M.

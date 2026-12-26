@@ -64,7 +64,8 @@ struct SettingsView: View {
     }
 
     private func requestAccess() {
-        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
+        // The SDK imports kAXTrustedCheckOptionPrompt as mutable global state.
+        let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
         trusted = AXIsProcessTrustedWithOptions(options)
         if !trusted, let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
             NSWorkspace.shared.open(url)

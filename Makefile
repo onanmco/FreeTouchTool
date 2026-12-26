@@ -1,4 +1,4 @@
-SWIFTC = xcrun swiftc -O -target $(shell uname -m)-apple-macosx14.0
+SWIFTC = xcrun swiftc -swift-version 6 -O -target $(shell uname -m)-apple-macosx14.0
 CORE = Sources/Trackpad.swift Sources/Tap.swift
 
 build/probe: $(CORE) Tools/Probe.swift
@@ -34,3 +34,9 @@ $(APP)/Contents/MacOS/FreeTouchTool: $(wildcard Sources/*.swift) Resources/Info.
 
 package: app
 	ditto -c -k --keepParent $(APP) build/FreeTouchTool.zip
+
+.PHONY: session
+session: $(CORE) Sources/Gestures.swift Sources/Preferences.swift Sources/Runtime.swift Tools/Session.swift
+	mkdir -p build
+	$(SWIFTC) $^ -o build/session
+	./build/session

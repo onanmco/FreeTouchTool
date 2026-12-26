@@ -11,7 +11,7 @@ struct Probe {
                 if current?.isTap(at: frame.time) == true, current?.peak == 3 {
                     taps += 1
                     print("Three-finger tap #\(taps)")
-                    fflush(stdout)
+                    fflush(nil)
                 }
                 current = nil
             } else {
@@ -31,7 +31,7 @@ struct Probe {
         }
         let stop = try startTrackpad(receive)
         print("Default trackpad running. Move a finger and tap with three fingers in any app.")
-        fflush(stdout)
+        fflush(nil)
         let duration = CommandLine.arguments.dropFirst().first.flatMap(Double.init) ?? 30
         RunLoop.main.run(until: Date().addingTimeInterval(duration))
         stop()

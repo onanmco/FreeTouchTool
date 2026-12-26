@@ -1,54 +1,6 @@
 import AppKit
 import ApplicationServices
 
-struct Shortcut: Codable, Hashable {
-    let code: CGKeyCode
-    let flags: UInt64
-    let label: String
-
-    static let minimize = Shortcut(code: 46, flags: CGEventFlags.maskCommand.rawValue, label: "⌘ M")
-}
-
-enum Action: Codable, Hashable {
-    case shortcut(Shortcut)
-    case minimize, close, zoom
-
-    var label: String {
-        switch self {
-        case .shortcut(let shortcut): shortcut.label
-        case .minimize: "Minimize window"
-        case .close: "Close window"
-        case .zoom: "Zoom window"
-        }
-    }
-}
-
-struct Mapping: Codable, Equatable, Identifiable {
-    var gesture: Gesture
-    var action: Action
-    var enabled = true
-    var id: Gesture { gesture }
-}
-
-struct Preferences: Codable, Equatable {
-    var mappings = [Mapping(gesture: .tap3, action: .shortcut(.minimize))]
-    var sensitivity = 1.0
-    var paused = false
-
-    static func load() -> Preferences {
-        guard let data = UserDefaults.standard.data(forKey: "preferences"),
-              let saved = try? JSONDecoder().decode(Preferences.self, from: data) else {
-            return Preferences()
-        }
-        return saved
-    }
-
-    func save() {
-        guard let data = try? JSONEncoder().encode(self) else { return }
-        UserDefaults.standard.set(data, forKey: "preferences")
-    }
-}
-
 private func keyName(_ event: NSEvent) -> String {
     let special: [UInt16: String] = [
         36: "Return", 48: "Tab", 49: "Space", 51: "Delete", 53: "Esc", 76: "Enter",
@@ -116,12 +68,16 @@ private let actionQueue = DispatchQueue(label: "FreeTouchTool.actions")
 
 @MainActor
 func perform(_ action: Action, report: @escaping @MainActor (String) -> Void) {
-    guard AXIsProcessTrusted() else {
-        report("Allow Accessibility to run actions.")
+    if case .shortcut(let shortcut) = action {
+        guard CGPreflightPostEventAccess() else {
+            report("Allow Accessibility to send shortcuts.")
+            return
+        }
+        report(send(shortcut) ? "Sent \(action.label)" : "Could not send shortcut.")
         return
     }
-    if case .shortcut(let shortcut) = action {
-        report(send(shortcut) ? "Sent \(action.label)" : "Could not send shortcut.")
+    guard AXIsProcessTrusted() else {
+        report("Allow Accessibility to control windows.")
         return
     }
     guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier else {

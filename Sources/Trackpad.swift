@@ -15,7 +15,7 @@ struct Frame {
 private typealias Device = UnsafeMutableRawPointer
 private typealias Callback = @convention(c) (Device, UnsafeRawPointer?, Int32, Double, Int32) -> Void
 private typealias Register = @convention(c) (Device, Callback) -> Void
-private let framework = dlopen(
+@MainActor private let framework = dlopen(
     "/System/Library/PrivateFrameworks/MultitouchSupport.framework/MultitouchSupport",
     RTLD_NOW | RTLD_LOCAL
 )
@@ -25,7 +25,7 @@ struct TrackpadError: LocalizedError {
     var errorDescription: String? { message }
 }
 
-private func symbol<T>(_ name: String, _ type: T.Type) throws -> T {
+@MainActor private func symbol<T>(_ name: String, _ type: T.Type) throws -> T {
     guard let framework, let pointer = dlsym(framework, name) else {
         throw TrackpadError(message: "MultitouchSupport could not load \(name).")
     }
