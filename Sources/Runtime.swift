@@ -65,7 +65,7 @@ private func handle(_ gesture: Gesture) {
     info.lastGesture = gesture
     info.count += 1
     let mapping = preferences.value.mappings.first { $0.gesture == gesture }
-    info.outcome = mapping == nil ? "No action assigned" : "Disabled"
+    info.outcome = mapping == nil ? "No action assigned" : (mapping?.enabled == true ? "Checking action…" : "Disabled")
     preview.send(info)
     guard let mapping, mapping.enabled else { return }
     let count = info.count
@@ -92,8 +92,10 @@ func receive(_ frame: Frame) {
     if oldTime != recognition.pending?.time {
         expiry?.cancel()
         if recognition.pending != nil {
+            let original = NSWorkspace.shared.frontmostApplication
             let task = DispatchWorkItem {
-                if let single = expireTap(&recognition) { handle(single) }
+                if let single = expireTap(&recognition),
+                   original == NSWorkspace.shared.frontmostApplication { handle(single) }
             }
             expiry = task
             DispatchQueue.main.asyncAfter(deadline: .now() + doubleInterval, execute: task)
@@ -128,6 +130,16 @@ func reconnect() {
 @MainActor
 func launch() {
     let center = NSWorkspace.shared.notificationCenter
+    // A delayed single tap must not run in a newly activated application.
+    observers.append(center.addObserver(forName: NSWorkspace.didActivateApplicationNotification,
+                                        object: nil, queue: .main) { _ in
+        MainActor.assumeIsolated {
+            expiry?.cancel()
+            expiry = nil
+            recognition.pending = nil
+            if recognition.sequence != nil { recognition.consumed = true }
+        }
+    })
     observers.append(center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil,
                                         queue: .main) { _ in
         MainActor.assumeIsolated { suspendInput() }
@@ -143,8 +155,15 @@ func launch() {
     observers.append(NotificationCenter.default.addObserver(
         forName: NSApplication.willTerminateNotification, object: nil, queue: .main
     ) { _ in MainActor.assumeIsolated { suspendInput() } })
+    observers.append(NotificationCenter.default.addObserver(
+        forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+    ) { _ in
+        MainActor.assumeIsolated {
+            if !settingsVisible() { showSettings() }
+        }
+    })
     reconnect()
-    if !UserDefaults.standard.bool(forKey: "openedSettings") {
+    if !Preferences.storage.bool(forKey: "openedSettings") || CommandLine.arguments.contains("--settings") {
         showSettings()
     }
 }

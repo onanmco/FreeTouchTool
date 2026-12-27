@@ -17,12 +17,15 @@ func showSettings() {
         window.isReleasedWhenClosed = false
         window.setContentSize(NSSize(width: 820, height: 530))
         window.center()
-        window.setFrameAutosaveName("FreeTouchToolSettings")
+        if Preferences.storage === UserDefaults.standard {
+            window.setFrameAutosaveName("FreeTouchToolSettings")
+        }
         settingsWindow = window
     }
+    settingsWindow?.deminiaturize(nil)
     NSApp.activate(ignoringOtherApps: true)
     settingsWindow?.makeKeyAndOrderFront(nil)
-    UserDefaults.standard.set(true, forKey: "openedSettings")
+    Preferences.storage.set(true, forKey: "openedSettings")
 }
 
 @MainActor
@@ -45,7 +48,7 @@ private func setLogin(_ enabled: Bool) {
 
 struct GestureControls: View {
     @ViewState private var paused = preferences.value.paused
-    @ViewState private var login = GestureControls.loginEnabled()
+    @ViewState private var login = false
 
     private static func loginEnabled() -> Bool {
         [.enabled, .requiresApproval].contains(SMAppService.mainApp.status)

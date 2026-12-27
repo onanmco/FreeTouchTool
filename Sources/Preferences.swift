@@ -35,8 +35,18 @@ struct Preferences: Codable, Equatable {
     var sensitivity = 1.0
     var paused = false
 
+    // A separate profile keeps unattended editing away from the user's mappings.
+    static var storage: UserDefaults {
+        if let id = ProcessInfo.processInfo.environment["FREETOUCH_PROFILE"],
+           let uuid = UUID(uuidString: id),
+           let isolated = UserDefaults(suiteName: "local.freetouchtool.profile." + uuid.uuidString) {
+            return isolated
+        }
+        return .standard
+    }
+
     static func load() -> Preferences {
-        guard let data = UserDefaults.standard.data(forKey: "preferences"),
+        guard let data = storage.data(forKey: "preferences"),
               let saved = try? JSONDecoder().decode(Preferences.self, from: data) else {
             return Preferences()
         }
@@ -45,6 +55,6 @@ struct Preferences: Codable, Equatable {
 
     func save() {
         guard let data = try? JSONEncoder().encode(self) else { return }
-        UserDefaults.standard.set(data, forKey: "preferences")
+        Self.storage.set(data, forKey: "preferences")
     }
 }

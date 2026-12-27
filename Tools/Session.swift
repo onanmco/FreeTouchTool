@@ -54,6 +54,12 @@ struct Session {
         tap(6)
         print("Waiting for double tap interval")
         RunLoop.main.run(until: Date().addingTimeInterval(0.45))
+        print("Switch apps before expiry")
+        tap(7)
+        NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.didActivateApplicationNotification,
+                                                   object: nil)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.45))
+        print("End switch")
         NotificationCenter.default.post(name: NSApplication.willTerminateNotification, object: nil)
     }
 }
