@@ -45,7 +45,8 @@ private struct TrackpadView: View {
             }.aspectRatio(1.52, contentMode: .fit)
             VStack(alignment: .leading, spacing: 4) {
                 Text(info.lastGesture?.rawValue ?? "No gesture yet").fontWeight(.medium)
-                Text(info.count == 0 ? "Try a three-finger tap." : info.outcome)
+                Text(info.count == 0 ? "Preview only while Settings is active." : info.outcome)
+                    .help(info.outcome)
                     .foregroundStyle(.secondary).font(.callout).lineLimit(2)
             }
             .frame(minHeight: 48, alignment: .top)
@@ -66,10 +67,7 @@ struct SettingsView: View {
     }
 
     private func requestAccess() {
-        // The SDK imports kAXTrustedCheckOptionPrompt as mutable global state.
-        let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-        trusted = AXIsProcessTrustedWithOptions(options)
-        if !trusted, let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
             NSWorkspace.shared.open(url)
         }
     }
@@ -139,8 +137,8 @@ struct SettingsView: View {
                 HStack(spacing: 12) {
                     Image(systemName: "lock.shield").font(.title2).foregroundStyle(.orange)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Allow Accessibility to run actions").fontWeight(.medium)
-                        Text("You can preview gestures before granting access.").foregroundStyle(.secondary)
+                        Text("Window access is unavailable").fontWeight(.medium)
+                        Text("Use Choose Apps for window control. Shortcut access is separate.").foregroundStyle(.secondary)
                     }
                     Spacer()
                     Button("Open System Settings…", action: requestAccess)

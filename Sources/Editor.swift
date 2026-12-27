@@ -12,6 +12,12 @@ struct Editor: View {
     @ViewState private var recording = false
     @ViewState private var monitor: Any?
     @ViewState private var recorded: Shortcut?
+    @ViewState private var selectedPID: pid_t = 0
+    @ViewState private var selectedWindow: AXUIElement?
+    @ViewState private var remaining = 0
+    @ViewState private var target: NSRunningApplication?
+    @ViewState private var result = ""
+    @ViewState private var trial: Task<Void, Never>?
     @Environment(\.dismiss) private var dismiss
 
     private var choices: [Gesture] {
@@ -40,6 +46,91 @@ struct Editor: View {
             mapping.action = .shortcut(key)
             stopRecording()
             return nil
+        }
+    }
+
+    private func cancelTrial() {
+        trial?.cancel()
+        trial = nil
+        remaining = 0
+        target = nil
+        selectedWindow = nil
+        result = "Test cancelled."
+    }
+
+    private func lockTarget(_ app: NSRunningApplication) {
+        if let target {
+            if target != app { cancelTrial() }
+        } else if app.processIdentifier != getpid() {
+            guard selectedPID == 0 || selectedPID == app.processIdentifier else {
+                cancelTrial()
+                return
+            }
+            target = app
+            selectedWindow = trialWindow(app)
+        }
+    }
+
+    private func startTrial() {
+        let action = mapping.action
+        result = ""
+        remaining = 12
+        target = nil
+        selectedWindow = nil
+        trial = Task { @MainActor in
+            if selectedPID != 0 {
+                guard let chosen = NSRunningApplication(processIdentifier: selectedPID) else {
+                    cancelTrial()
+                    return
+                }
+                NSApp.yieldActivation(to: chosen)
+                chosen.activate()
+            }
+            for second in (1...12).reversed() {
+                remaining = second
+                // An accessory sheet can have keyboard focus while another
+                // process is still frontmost. Manual selection requires a
+                // new activation notification after Test Action was pressed.
+                if selectedPID != 0, target == nil,
+                   let front = NSWorkspace.shared.frontmostApplication,
+                   front.processIdentifier == selectedPID {
+                    lockTarget(front)
+                }
+                do { try await Task.sleep(for: .seconds(1)) } catch { return }
+            }
+            guard !Task.isCancelled else { return }
+            guard let target else {
+                cancelTrial()
+                result = "No target selected."
+                return
+            }
+            guard !preferences.value.paused,
+                  !target.isTerminated, target.isActive,
+                  NSWorkspace.shared.frontmostApplication == target else {
+                cancelTrial()
+                return
+            }
+            if hasWindowAccess(target) {
+                guard let selectedWindow, let current = trialWindow(target),
+                      CFEqual(selectedWindow, current) else {
+                    cancelTrial()
+                    result = "Window changed or unavailable. Test cancelled."
+                    return
+                }
+            } else if case .shortcut = action, CGPreflightPostEventAccess() {
+                cancelTrial()
+                result = "Cannot verify the target window. Test cancelled."
+                return
+            }
+            let lockedWindow = selectedWindow
+            remaining = 0
+            self.target = nil
+            selectedWindow = nil
+            result = "Checking action…"
+            perform(action, expectedTarget: target, expectedWindow: lockedWindow) { message in
+                result = message
+                trial = nil
+            }
         }
     }
 
@@ -92,13 +183,34 @@ struct Editor: View {
                     Toggle("Enabled", isOn: $mapping.enabled)
                 }
             }
+            .disabled(trial != nil)
+            Picker("Test in", selection: $selectedPID) {
+                Text("Switch manually").tag(pid_t(0))
+                ForEach(NSWorkspace.shared.runningApplications.filter {
+                    $0.activationPolicy == .regular && $0.processIdentifier != getpid()
+                }, id: \.processIdentifier) { app in
+                    Text(app.localizedName ?? "Application").tag(app.processIdentifier)
+                }
+            }.disabled(recording || trial != nil)
+            HStack {
+                Button(remaining > 0 ? "Stop Test" : "Test Action") {
+                    if remaining > 0 { cancelTrial() } else { startTrial() }
+                }
+                .disabled(recording || !mapping.enabled || preferences.value.paused ||
+                          (trial != nil && remaining == 0))
+                if remaining > 0 {
+                    Text("\(remaining)s · " + (target?.localizedName ?? "Switch to the target window now."))
+                } else {
+                    Text(result.isEmpty ? "Runs the selected action after 12 seconds." : result)
+                }
+            }.font(.callout).fixedSize(horizontal: false, vertical: true)
             Label("May conflict with \(mapping.gesture.conflict). Check Trackpad in System Settings.",
                   systemImage: "exclamationmark.triangle")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Save", action: save).keyboardShortcut(.defaultAction).disabled(recording)
+                Button("Save", action: save).keyboardShortcut(.defaultAction).disabled(recording || trial != nil)
             }
         }
         .padding(24).frame(width: 420)
@@ -106,6 +218,13 @@ struct Editor: View {
             setEditing(true)
             if case .shortcut(let key) = mapping.action { recorded = key }
         }
-        .onDisappear { stopRecording(); setEditing(false) }
+        .onChange(of: selectedPID) { result = "" }
+        .onChange(of: mapping) { result = "" }
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didActivateApplicationNotification)) { note in
+            guard remaining > 0,
+                  let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
+            lockTarget(app)
+        }
+        .onDisappear { cancelTrial(); stopRecording(); setEditing(false) }
     }
 }

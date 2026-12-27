@@ -29,71 +29,154 @@ func shortcut(from event: NSEvent) -> Shortcut {
     return Shortcut(code: event.keyCode, flags: UInt64(flags.rawValue), label: labels.joined(separator: " "))
 }
 
-private func send(_ shortcut: Shortcut) -> Bool {
+private func send(_ shortcut: Shortcut, to pid: pid_t) -> Bool {
     let source = CGEventSource(stateID: .privateState)
     guard let down = CGEvent(keyboardEventSource: source, virtualKey: shortcut.code, keyDown: true),
           let up = CGEvent(keyboardEventSource: source, virtualKey: shortcut.code, keyDown: false)
     else { return false }
     for event in [down, up] {
         event.flags = CGEventFlags(rawValue: shortcut.flags)
-        event.post(tap: .cghidEventTap)
+        event.postToPid(pid)
     }
     return true
 }
 
-private func element(_ parent: AXUIElement, _ attribute: String) -> AXUIElement? {
-    var value: CFTypeRef?
-    guard AXUIElementCopyAttributeValue(parent, attribute as CFString, &value) == .success,
-          let value, CFGetTypeID(value) == AXUIElementGetTypeID() else { return nil }
-    return (value as! AXUIElement)
+@MainActor
+func hasWindowAccess(_ app: NSRunningApplication) -> Bool {
+    if #available(macOS 27.3, *) {
+        guard let id = app.bundleIdentifier, !id.isEmpty else { return false }
+        // A general trust check can succeed for a different app. Never prompt
+        // on a gesture or assume that the last permission check is still valid.
+        let key = kAXTrustedCheckOptionTargetBundleIdentifier as String
+        return AXIsProcessTrustedWithOptions([key: id] as CFDictionary)
+    }
+    return AXIsProcessTrusted()
 }
 
-private func windowAction(_ action: Action, pid: pid_t) -> Bool {
+private enum WindowIssue: Error {
+    case access(AXError)
+    case focusChanged
+}
+
+private func element(_ parent: AXUIElement, _ attribute: String) throws(WindowIssue) -> AXUIElement {
+    var value: CFTypeRef?
+    let error = AXUIElementCopyAttributeValue(parent, attribute as CFString, &value)
+    guard error == .success else { throw .access(error) }
+    guard let value, CFGetTypeID(value) == AXUIElementGetTypeID() else { throw .access(.noValue) }
+    let result = value as! AXUIElement
+    // The messaging timeout is specific to each element, including buttons.
+    AXUIElementSetMessagingTimeout(result, 0.5)
+    return result
+}
+
+// Capture the selected window for a countdown. Never borrow another
+// application's permission if this target is unavailable.
+@MainActor
+func trialWindow(_ app: NSRunningApplication) -> AXUIElement? {
+    guard app.processIdentifier != getpid(), hasWindowAccess(app) else { return nil }
+    let source = AXUIElementCreateApplication(app.processIdentifier)
+    AXUIElementSetMessagingTimeout(source, 0.3)
+    return try? element(source, kAXFocusedWindowAttribute)
+}
+
+private func describe(_ issue: WindowIssue, target: String) -> String {
+    switch issue {
+    case .focusChanged: return "Focus changed. Action cancelled."
+    case .access(.apiDisabled): return "Window access denied for \(target)."
+    case .access(.cannotComplete): return "\(target) did not respond. Result unknown."
+    case .access(.invalidUIElement), .access(.noValue): return "No active window or control in \(target)."
+    case .access(.attributeUnsupported), .access(.actionUnsupported), .access(.notImplemented):
+        return "\(target) does not support this action."
+    case .access(let error): return "\(target) window error (\(error.rawValue))."
+    }
+}
+
+// AXUIElement is a Core Foundation handle. Only the serial action queue
+// uses this captured reference after the main thread hands it off.
+private struct WindowLock: @unchecked Sendable {
+    let element: AXUIElement?
+}
+
+private func windowAction(_ action: Action, pid: pid_t, lock: WindowLock) throws(WindowIssue) -> String {
     let app = AXUIElementCreateApplication(pid)
     AXUIElementSetMessagingTimeout(app, 0.5)
-    guard let window = element(app, kAXFocusedWindowAttribute) else { return false }
+    let window = try element(app, kAXFocusedWindowAttribute)
+    if let locked = lock.element, !CFEqual(locked, window) { throw .focusChanged }
+    let button: AXUIElement?
     switch action {
-    case .minimize:
-        return AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString,
-                                            kCFBooleanTrue) == .success
-    case .close, .zoom:
-        let key = action == .close ? kAXCloseButtonAttribute : kAXZoomButtonAttribute
-        guard let button = element(window, key) else { return false }
-        return AXUIElementPerformAction(button, kAXPressAction as CFString) == .success
-    case .shortcut: return false
+    case .minimize: button = nil
+    case .close: button = try element(window, kAXCloseButtonAttribute)
+    case .zoom: button = try element(window, kAXZoomButtonAttribute)
+    case .shortcut: throw .access(.actionUnsupported)
     }
+
+    // Don't act on another window if focus changed while resolving controls.
+    let current = try element(app, kAXFocusedWindowAttribute)
+    guard CFEqual(current, window), NSWorkspace.shared.frontmostApplication?.processIdentifier == pid
+    else { throw .focusChanged }
+
+    // A timeout may mean the request already took effect. Never retry a press.
+    if let button {
+        let error = AXUIElementPerformAction(button, kAXPressAction as CFString)
+        guard error == .success else { throw .access(error) }
+    } else {
+        let attribute = kAXMinimizedAttribute as CFString
+        let error = AXUIElementSetAttributeValue(window, attribute, kCFBooleanTrue)
+        guard error == .success else { throw .access(error) }
+        var state: CFTypeRef?
+        if AXUIElementCopyAttributeValue(window, attribute, &state) == .success,
+           state as? Bool == true { return "Window minimized." }
+    }
+    return "\(action.label) requested."
 }
 
 private let actionQueue = DispatchQueue(label: "FreeTouchTool.actions")
 
 @MainActor
-func perform(_ action: Action, report: @escaping @MainActor (String) -> Void) {
-    guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier else {
+func perform(_ action: Action, expectedTarget: NSRunningApplication? = nil,
+             expectedWindow: AXUIElement? = nil,
+             report: @escaping @MainActor (String) -> Void) {
+    guard let target = NSWorkspace.shared.frontmostApplication else {
         report("No active application.")
         return
     }
-    // Accessibility calls targeting this process can enter AppKit directly
-    // on the calling thread. Keep our own UI preview-only for every action.
-    guard pid != ProcessInfo.processInfo.processIdentifier, !NSApp.isActive else {
+    if let expectedTarget, expectedTarget != target || !expectedTarget.isActive {
+        report("Focus changed. Action cancelled.")
+        return
+    }
+    let pid = target.processIdentifier
+    // Calls targeting our process can enter AppKit on the calling thread.
+    // A test sheet can still appear active while the chosen app is in front.
+    // Only the locked target may run during an explicit trial.
+    guard pid != getpid(), expectedTarget != nil || !NSApp.isActive else {
         report("Preview only while Settings is active.")
         return
     }
+    let name = target.localizedName ?? "this app"
     if case .shortcut(let shortcut) = action {
         guard CGPreflightPostEventAccess() else {
-            report("Allow Accessibility to send shortcuts.")
+            report("Shortcut access unavailable for \(name).")
             return
         }
-        report(send(shortcut) ? "Sent \(action.label)" : "Could not send shortcut.")
-        return
-    }
-    guard AXIsProcessTrusted() else {
-        report("Allow Accessibility to control windows.")
-        return
-    }
-    actionQueue.async {
-        let ok = windowAction(action, pid: pid)
-        DispatchQueue.main.async {
-            report(ok ? action.label : "This window did not accept the action.")
+        guard target.isActive, !target.isTerminated else {
+            report("Focus changed. Action cancelled.")
+            return
         }
+        report(send(shortcut, to: pid) ? "\(action.label) requested in \(name)." : "Could not send shortcut.")
+        return
+    }
+    guard hasWindowAccess(target) else {
+        report("No window access for \(name).")
+        return
+    }
+    let lock = WindowLock(element: expectedWindow)
+    actionQueue.async {
+        let message: String
+        do throws(WindowIssue) {
+            message = try windowAction(action, pid: pid, lock: lock)
+        } catch {
+            message = describe(error, target: name)
+        }
+        DispatchQueue.main.async { report(message) }
     }
 }
