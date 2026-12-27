@@ -11,7 +11,7 @@ import sys
 
 APP = Path('build/FreeTouchTool.app')
 ROOT = Path('build/verification')
-SANITY = set('permission-01 permission-02 permission-09 window-01 window-05 shortcut-01 settings-01 settings-02 settings-03 settings-06 settings-08 lifecycle-01 lifecycle-02 lifecycle-03 lifecycle-04 gesture-09 verify-01 verify-08'.split())
+SANITY = set('permission-01 permission-02 permission-09 window-01 window-05 shortcut-01 settings-01 settings-02 settings-03 settings-06 settings-08 lifecycle-01 lifecycle-02 lifecycle-03 lifecycle-04 lifecycle-07 gesture-09 verify-01 verify-08'.split())
 
 
 def run(folder, label, *args):
@@ -53,7 +53,7 @@ def suite(name):
     folder.mkdir(parents=True)
     data = json.loads(Path('Tests/catalog.json').read_text())
     cases = {item['id']: item for item in data}
-    if len(cases) < 123 or len(cases) != len(data) or not SANITY <= cases.keys():
+    if len(cases) < 124 or len(cases) != len(data) or not SANITY <= cases.keys():
         raise SystemExit('Invalid catalog')
     binary = APP / 'Contents/MacOS/FreeTouchTool'
     digest = hashlib.sha256(binary.read_bytes()).hexdigest()

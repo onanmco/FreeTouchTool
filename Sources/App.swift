@@ -72,6 +72,23 @@ struct GestureControls: View {
     }
 }
 
+// Reopening an already active menu bar app does not change activation.
+// Route the system reopen event to the same window as the Settings menu.
+extension NSApplication {
+    @objc fileprivate func freeTouchToolReopen(_ event: NSAppleEventDescriptor,
+                                               reply: NSAppleEventDescriptor) {
+        showSettings()
+    }
+}
+
+@MainActor
+private func registerReopen() {
+    NSAppleEventManager.shared().setEventHandler(
+        NSApplication.shared, andSelector: #selector(NSApplication.freeTouchToolReopen(_:reply:)),
+        forEventClass: AEEventClass(kCoreEventClass), andEventID: AEEventID(kAEReopenApplication)
+    )
+}
+
 @main
 struct FreeTouchTool: App {
     @ViewState private var paused = preferences.value.paused
@@ -80,7 +97,7 @@ struct FreeTouchTool: App {
         #if PREVIEW_CHECK
         DispatchQueue.main.async { runPreviewCheck() }
         #else
-        DispatchQueue.main.async { launch() }
+        DispatchQueue.main.async { registerReopen(); launch() }
         #endif
     }
 

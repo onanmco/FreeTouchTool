@@ -690,6 +690,12 @@
     "mode": "environment"
   },
   {
+    "id": "lifecycle-07",
+    "category": "lifecycle",
+    "title": "Reopen without an activation change",
+    "mode": "ui"
+  },
+  {
     "id": "performance-01",
     "category": "performance",
     "title": "Idle processor use",

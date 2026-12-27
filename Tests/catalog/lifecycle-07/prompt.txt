@@ -1,0 +1,1 @@
+You are a Mac user with Settings active. Close Settings and immediately reopen the running candidate with open "$PWD/build/FreeTouchTool.app" without activating Finder or switching to another app first. Repeat twice. Capture the process identifier, Settings window and editor response.
