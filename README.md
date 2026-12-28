@@ -19,11 +19,12 @@ You need a Mac with a compatible trackpad. The build targets macOS 14 or later. 
 ```sh
 git clone https://github.com/Onanmco/FreeTouchTool.git
 cd FreeTouchTool
+make setup-signing
 make package
 open build
 ```
 
-Drag **FreeTouchTool.app** from the build folder to Applications. Open that copy before setting up permissions. The hand icon appears in the menu bar. There is no Dock icon. Choose **Settings…** from the hand menu or open the app again to return to Settings.
+Unzip **FreeTouchTool.zip** and drag the extracted **FreeTouchTool.app** to Applications. Open that copy before setting up permissions. The hand icon appears in the menu bar. There is no Dock icon. Choose **Settings…** from the hand menu or open the app again to return to Settings.
 
 ## Your first gesture
 
@@ -49,7 +50,7 @@ You can preview touches before granting window control. For a first trial, limit
 - On macOS 27.3, open **System Settings → Privacy & Security → System & App Protection Override**. Use **+ → Choose App…** to select the copy in Applications. Use **Choose Apps** to limit control to TextEdit. Review the options before granting access. [Apple’s permission guide](https://support.apple.com/en-us/149699)
 - On earlier systems look for **Accessibility** under **Privacy & Security**. Labels and available choices vary.
 - Keyboard shortcuts use a separate permission check. If **⌘ M** is unavailable, try **Minimize window** with access to the target app. Window control alone does not establish that keyboard events are allowed.
-- After replacing a locally signed build, check access again for that exact copy. Avoid granting unrestricted access just to diagnose a gesture.
+- After granting access, quit and reopen FreeTouchTool if the warning remains. Check both permissions after an update. Avoid granting unrestricted access just to diagnose a gesture.
 
 ## Gesture reference
 
@@ -99,21 +100,15 @@ flowchart LR
 
 | Command | Purpose |
 | --- | --- |
-| `make app` | Build and check the signature of the standard app |
-| `make dev` | Build `build/FreeTouchToolDev.app` with a separate identifier and editor trial controls |
-| `make check` | Build the standard app and compare a short simulated gesture session with its expected output |
-| `make package` | Create `build/FreeTouchTool.zip` from the standard app |
-| `make probe` | Optionally inspect trackpad contact counts for 30 seconds |
+| `make setup-signing` | Create or reuse the local signing certificate once per Mac |
+| `make check` | Build, verify the signature and run Swift Testing |
+| `make package` | Check and create `build/FreeTouchTool.zip` |
+| `make manual` | Open or resume the separate manual guide with the checked release |
+| `make report` | Read the latest saved results |
+| `make verify` | Run the automated checks and prepare the guided tests |
+| `make probe` | Inspect trackpad contact counts for 30 seconds |
 
-Quit other copies first. To open a development build with temporary settings, run the following from the project folder. Reuse the same profile value to check persistence.
-
-```sh
-make dev
-profile=$(uuidgen)
-open -n "$PWD/build/FreeTouchToolDev.app" --env FREETOUCH_PROFILE="$profile" --args --settings
-```
-
-Only the development editor shows **Test in** and **Test Action**. Choose a disposable target and start the 12-second countdown. For manual selection, switch apps after the countdown starts. **Stop Test** cancels. The action is real. Inspect the target window to confirm the outcome. The development build has its own access state.
+Keep the original signing key. The build stops if the pinned identity is missing. Quit FreeTouchTool before starting the guide. Manual checks use isolated settings and require a physical trackpad. See the [testing guide](docs/testing.md) for signing, updates and saved reports.
 
 ### Source map
 
@@ -123,7 +118,7 @@ Only the development editor shows **Test in** and **Test Action**. Choose a disp
 | Mapping storage, focus and dispatch | [Preferences](Sources/Preferences.swift), [Runtime](Sources/Runtime.swift), [Actions](Sources/Actions.swift) |
 | Menu bar, settings and recording | [App](Sources/App.swift), [Settings](Sources/Settings.swift), [Editor](Sources/Editor.swift) |
 
-The device layout follows the [MultitouchSupport header](https://github.com/lauschue/Remotastic/blob/main/MultitouchSupport.h). For changes to recognition, compare the generated motions in [Replay.swift](Tools/Replay.swift) with the [expected output](Tests/replay/expectations.txt). Replay checks recognition only. Use the [four core checks](docs/testing.md) to verify the editor and actual actions.
+The device layout follows the [MultitouchSupport header](https://github.com/lauschue/Remotastic/blob/main/MultitouchSupport.h). See [Swift tests](Tests/) and the [manual guide](Manual/).
 
 ## License
 

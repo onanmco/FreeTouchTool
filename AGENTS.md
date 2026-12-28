@@ -7,12 +7,11 @@
 
 ## Testing
 
-- Follow [the four core checks](docs/testing.md). Run `make check` after changes and observe the relevant user tasks on the same build.
-- Verify the effect in the target app. Record unavailable permissions or physical input as blocked. Keep checks short and functional.
-- Test every code change after implementation and before committing. Skip unit tests and test-driven development.
-- Use artificial intelligence agents to test meaningful tasks as real users would.
-- Give each test case its own folder with two text files. Define the user's role and tester instructions in `prompt.txt` and the acceptance criteria in `expectations.txt`.
-- Have one agent use computer control or ChatGPT Skydive to perform the task and collect evidence, such as logs and screenshots. Have a separate language model judge whether the evidence meets each criterion.
+- Follow the [testing guide](docs/testing.md). Run `make check` after each code change and before committing.
+- Use Swift Testing for repeatable checks. Keep tests independent of personal settings, real time and physical input.
+- Run `make verify` and pause for the user to complete the manual guide. Read `make report` when the user returns and address failures.
+- Check actual effects in the target app. Missing access or physical input is blocked. Only a complete passing run on the same build counts.
+- Preserve historical reports.
 
 ## Git
 

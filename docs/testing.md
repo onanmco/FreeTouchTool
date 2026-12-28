@@ -1,21 +1,29 @@
-# Core checks
+# Testing FreeTouchTool
 
-Run `make check` after changing code. It builds the release app, verifies its signature and compares the [simulated session](../Tests/replay/prompt.txt) with the expected recognitions. The old sanity, regression and verify commands are aliases for this same quick check.
+## Set up signing once per Mac
 
-Use one tester with computer control and a separate reviewer. Keep the exact path, executable digest, before and after observations and verdicts in the ignored build folder. Only four cases remain.
+Run `make setup-signing`. It creates a 20-year code-signing certificate in the login Keychain and stores its fingerprint in `~/Library/Application Support/FreeTouchTool/signing.sha1`. On the first build, macOS may ask to let codesign use FreeTouchTool Local Signing. Allow works once. Always Allow lets codesign use this key for later builds.
 
-| Case | What to verify |
-| --- | --- |
-| [Replay](../Tests/replay/) | All supported gestures and enabled match counts. Label this simulated. |
-| [Settings](../Tests/settings/) | Save, edit, pause and reopen. Confirm that only development builds show trial controls. |
-| [Window](../Tests/window/) | Settings stays safe and only the intended external window minimizes. |
-| [Shortcut](../Tests/shortcut/) | Record Command F and observe Find in the target document. |
+Keep the certificate and its private key. If either is missing, restore the original identity from your backup. A replacement identity may require new permissions. Each app has its own bundle identifier and requires the pinned certificate. Signing does not change system trust or provide Apple notarization.
 
-Quit other copies before launching the candidate. Use a fresh profile, keeping its identifier for the restart check.
+## Automated checks
 
-```sh
-profile=$(uuidgen)
-open -n "$PWD/build/FreeTouchTool.app" --env FREETOUCH_PROFILE="$profile" --args --settings
-```
+Run `make check` after every code change. It builds the production app, verifies its signature and runs Swift Testing. The suite uses synthetic trackpad frames, controlled timestamps, temporary preferences and simulated focus and access. Keyboard events are inspected without sending them. No physical input is needed.
 
-Use blank documents and existing permissions. Leave personal settings alone. Restore the previous running copy after testing. Check the target itself and a second untouched window. A request message, the development button and replay cannot prove delivery from a physical gesture. If input or access is unavailable, report the affected step as blocked. Record unexpected results as failures and repeat the affected checks after fixing them. No timed performance runs are required.
+Run `make package` to check and zip the app. The guide stays outside the ZIP. To check permission retention, note both permissions on the previous signed build, quit it, back it up and replace it in Applications with the changed release from the ZIP. Compare the readings before granting anything again. If access was just granted, quit and reopen the app.
+
+## Guided checks
+
+1. Quit other copies of FreeTouchTool and the guide. Run `make verify` to run checks, package and open the guide. Use `make manual` to open or resume it with a checked package.
+2. The guide checks the certificate and compares the SHA-256 executable fingerprint of the extracted app with the tested build. It uses the installed release when it matches. Otherwise it runs the extracted copy under `build/Manual`. Check the path in the report before testing an update.
+3. Confirm the **Test profile** label in Settings before making changes. Each run uses a separate set of mappings. Use **Open test app** after quitting the test copy. Opening the app directly uses personal settings.
+4. Use blank TextEdit documents. Read the instructions, focus the target and perform the gesture before returning to the guide. Check the actual window or Find bar. Record missing permissions or unavailable physical input as **Blocked** and unexpected behavior as **Fail**.
+5. Notes save as you type. Pause or close the guide to quit the test copy. Run `make manual` again to continue. A different build or path starts a separate run. After finishing, reopen the installed app normally.
+
+## Results
+
+Run `make report` to read the latest summary. It returns a failure code for missing, incomplete, blocked or failed results, and for a different current executable. Opening the guide does not mean the checks passed. Only a full set of passes for the current release counts.
+
+Each run keeps `report.json` and `report.md` under `~/Library/Application Support/FreeTouchTool/Manual Tests/<run identifier>/`. You can read these files without the guide. Cleaning the build folder keeps these reports. Keep earlier reports when fixing issues.
+
+When working with an assistant, have it run `make verify` and stop after opening the guide. Complete the steps independently. When you return, the assistant reads `make report`, fixes failures, runs the automated checks and prepares a new run.
