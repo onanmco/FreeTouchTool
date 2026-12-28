@@ -60,9 +60,11 @@ struct SettingsView: View {
     @ViewState private var prefs = preferences.value
     @ViewState private var trusted = false
     @ViewState private var keyboard = false
+    @ViewState private var textEdit = false
 
     private func refreshAccess() {
-        trusted = AXIsProcessTrusted() || windowAccess(for: "com.apple.TextEdit")
+        textEdit = windowAccess(for: "com.apple.TextEdit")
+        trusted = AXIsProcessTrusted() || textEdit
         keyboard = CGPreflightPostEventAccess()
     }
     @ViewState private var draft: Draft?
@@ -151,7 +153,11 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let accessWarning {
+            if Preferences.storage !== UserDefaults.standard {
+                Text("Test profile   •   TextEdit windows: \(textEdit ? "allowed" : "unavailable")   •   Shortcuts: \(keyboard ? "allowed" : "unavailable")")
+                    .font(.callout).padding(8)
+                Divider()
+            } else if let accessWarning {
                 HStack(spacing: 12) {
                     Image(systemName: "lock.shield").font(.title2).foregroundStyle(.orange)
                     VStack(alignment: .leading, spacing: 2) {

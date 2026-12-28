@@ -1,0 +1,19 @@
+#!/bin/bash
+set -eu
+root="$HOME/Library/Application Support/FreeTouchTool/Manual Tests"
+shopt -s nullglob
+latest=""
+for file in "$root"/*/report.md; do
+    if [[ -z $latest || $file -nt $latest ]]; then latest=$file; fi
+done
+[[ -n $latest ]] || { echo "No manual results yet."; exit 1; }
+cat "$latest"
+grep -qx 'Status: Passed' <(head -3 "$latest") || exit 1
+binary=build/FreeTouchTool.app/Contents/MacOS/FreeTouchTool
+if [[ -f $binary ]]; then
+    hash=$(shasum -a 256 "$binary" | awk '{print $1}')
+    grep -qx -- "- SHA-256 $hash" <(head -7 "$latest") || {
+        echo "This report covers a different build." >&2
+        exit 1
+    }
+fi

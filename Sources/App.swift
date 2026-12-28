@@ -66,6 +66,7 @@ struct GestureControls: View {
                 login = Self.loginEnabled()
             }
         ))
+        .disabled(Preferences.storage !== UserDefaults.standard)
         .onAppear { login = Self.loginEnabled() }
         Divider()
         Button("Quit FreeTouchTool") { NSApp.terminate(nil) }.keyboardShortcut("q")

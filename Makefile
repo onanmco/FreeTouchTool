@@ -37,3 +37,21 @@ check: app
 
 package: check
 	ditto -c -k --keepParent $(APP) build/FreeTouchTool.zip
+
+GUIDE = build/ManualTests.app
+GUIDE_BIN = $(GUIDE)/Contents/MacOS/ManualTests
+$(GUIDE_BIN): $(wildcard Manual/*.swift) Manual/Info.plist Tools/signing
+	mkdir -p $(@D)
+	$(SWIFTC) -parse-as-library Manual/*.swift -o $@
+	cp Manual/Info.plist $(GUIDE)/Contents/
+	Tools/signing sign $(GUIDE) local.freetouchtool.ManualTests
+
+manual: package $(GUIDE_BIN)
+	Tools/signing verify $(GUIDE) local.freetouchtool.ManualTests
+	open "$(CURDIR)/$(GUIDE)"
+
+verify: manual
+	@echo "Automated checks passed. Check make report for manual results."
+
+report:
+	@Tools/report
