@@ -62,13 +62,25 @@ struct SettingsView: View {
     @ViewState private var keyboard = false
 
     private func refreshAccess() {
-        trusted = windowAccess(for: "com.apple.TextEdit")
+        trusted = AXIsProcessTrusted() || windowAccess(for: "com.apple.TextEdit")
         keyboard = CGPreflightPostEventAccess()
-        print("TextEdit window access: \(trusted), keyboard access: \(keyboard)")
+        print("TextEdit window access: \(windowAccess(for: "com.apple.TextEdit")), keyboard access: \(keyboard)")
         fflush(nil)
     }
     @ViewState private var draft: Draft?
     @ViewState private var removing: Mapping?
+
+    private var accessWarning: String? {
+        let actions = prefs.mappings.filter(\.enabled).map(\.action)
+        let needsKeys = actions.contains { if case .shortcut = $0 { true } else { false } }
+        let needsWindows = actions.contains { if case .shortcut = $0 { false } else { true } }
+        switch (needsWindows && !trusted, needsKeys && !keyboard) {
+        case (true, true): return "Window and shortcut access unavailable"
+        case (true, false): return "Window access unavailable"
+        case (false, true): return "Shortcut access unavailable"
+        default: return nil
+        }
+    }
 
     private var unused: Gesture? {
         Gesture.allCases.first { gesture in !prefs.mappings.contains { $0.gesture == gesture } }
@@ -141,12 +153,12 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if !trusted || !keyboard {
+            if let accessWarning {
                 HStack(spacing: 12) {
                     Image(systemName: "lock.shield").font(.title2).foregroundStyle(.orange)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("TextEdit windows: \(trusted ? "allowed" : "unavailable")   •   Shortcuts: \(keyboard ? "allowed" : "unavailable")").fontWeight(.medium)
-                        Text("Use Choose Apps for window control. Shortcut access is separate.").foregroundStyle(.secondary)
+                        Text(accessWarning).fontWeight(.medium)
+                        Text("If you just allowed access, quit and reopen FreeTouchTool.").foregroundStyle(.secondary)
                     }
                     Spacer()
                     Button("Open System Settings…", action: requestAccess)
