@@ -58,7 +58,15 @@ private struct TrackpadView: View {
 
 struct SettingsView: View {
     @ViewState private var prefs = preferences.value
-    @ViewState private var trusted = AXIsProcessTrusted()
+    @ViewState private var trusted = false
+    @ViewState private var keyboard = false
+
+    private func refreshAccess() {
+        trusted = windowAccess(for: "com.apple.TextEdit")
+        keyboard = CGPreflightPostEventAccess()
+        print("TextEdit window access: \(trusted), keyboard access: \(keyboard)")
+        fflush(nil)
+    }
     @ViewState private var draft: Draft?
     @ViewState private var removing: Mapping?
 
@@ -133,11 +141,11 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if !trusted {
+            if !trusted || !keyboard {
                 HStack(spacing: 12) {
                     Image(systemName: "lock.shield").font(.title2).foregroundStyle(.orange)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Window access is unavailable").fontWeight(.medium)
+                        Text("TextEdit windows: \(trusted ? "allowed" : "unavailable")   •   Shortcuts: \(keyboard ? "allowed" : "unavailable")").fontWeight(.medium)
                         Text("Use Choose Apps for window control. Shortcut access is separate.").foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -186,9 +194,10 @@ struct SettingsView: View {
             }
         }
         .frame(minWidth: 790, minHeight: 500)
+        .onAppear(perform: refreshAccess)
         .onReceive(preferences) { prefs = $0 }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            trusted = AXIsProcessTrusted()
+            refreshAccess()
         }
         .sheet(item: $draft) { Editor(original: $0.original, mapping: $0.mapping) }
         .alert("Remove gesture?", isPresented: Binding(get: { removing != nil },

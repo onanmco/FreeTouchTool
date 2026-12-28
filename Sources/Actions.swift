@@ -43,8 +43,13 @@ private func send(_ shortcut: Shortcut, to pid: pid_t) -> Bool {
 
 @MainActor
 func hasWindowAccess(_ app: NSRunningApplication) -> Bool {
+    guard let id = app.bundleIdentifier else { return false }
+    return windowAccess(for: id)
+}
+
+func windowAccess(for id: String) -> Bool {
     if #available(macOS 27.3, *) {
-        guard let id = app.bundleIdentifier, !id.isEmpty else { return false }
+        guard !id.isEmpty else { return false }
         // A general trust check can succeed for a different app. Never prompt
         // on a gesture or assume that the last permission check is still valid.
         let key = kAXTrustedCheckOptionTargetBundleIdentifier as String

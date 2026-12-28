@@ -26,7 +26,7 @@ build/FreeTouchTool.icns: Tools/Icon.swift
 	iconutil -c icns build/FreeTouchTool.iconset -o $@
 
 app: $(APP)/Contents/MacOS/FreeTouchTool
-	codesign --verify --strict $(APP)
+	Tools/signing verify $(APP) local.freetouchtool.FreeTouchTool
 
 dev: $(DEV)/Contents/MacOS/FreeTouchTool
 	codesign --verify --strict $(DEV)
@@ -40,7 +40,7 @@ $(APP)/Contents/MacOS/FreeTouchTool $(DEV)/Contents/MacOS/FreeTouchTool: Makefil
 	cp Resources/Info.plist $(BUNDLE)/Contents/
 	@if [ "$(BUNDLE)" = "$(DEV)" ]; then plutil -replace CFBundleIdentifier -string local.freetouchtool.FreeTouchTool.dev $(BUNDLE)/Contents/Info.plist; fi
 	cp build/FreeTouchTool.icns LICENSE $(BUNDLE)/Contents/Resources/
-	codesign --force --sign - --timestamp=none $(BUNDLE)
+	Tools/signing sign $(BUNDLE) $$(plutil -extract CFBundleIdentifier raw $(BUNDLE)/Contents/Info.plist)
 
 package: app
 	ditto -c -k --keepParent $(APP) build/FreeTouchTool.zip
@@ -50,3 +50,7 @@ check: app replay
 	@echo "See docs/testing.md for the short user checks."
 
 sanity regression verify: check
+
+.PHONY: setup-signing
+setup-signing:
+	Tools/signing setup
