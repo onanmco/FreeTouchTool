@@ -1,110 +1,129 @@
 # FreeTouchTool
 
-FreeTouchTool is an offline menu bar app for macOS. It reads the default
-trackpad and runs shortcuts or window actions in the front app. The only
-starting mapping is **three-finger tap → ⌘ M** (Command M).
+Map a Mac trackpad gesture to a keyboard shortcut or a window action. FreeTouchTool lives in the menu bar, works offline and saves your mappings on your Mac.
+
+**Start here** · [Install](#install) · [Your first gesture](#your-first-gesture) · [Gestures](#gesture-reference) · [Troubleshooting](#troubleshooting) · [Development](#development)
+
+![Settings with two mappings on the left and a three-finger swipe in the live preview on the right](docs/images/settings.png)
+
+*Example settings with sample touches. A fresh profile starts with just three-finger tap → Command M. The second row is the example below.*
 
 ## Install
 
-1. Quit any running copy. Copy `build/FreeTouchTool.app` to Applications.
-   If you have the zip file, open it first.
-2. Open FreeTouchTool. Its hand icon lives in the menu bar. Choose
-   **Settings…** there to show the window again.
-3. Try the preview before granting access. Move one finger, then tap lightly
-   with three fingers together and lift them. The dots should follow your
-   fingers and the preview should name the tap.
-4. On macOS 27.3, open **System Settings → Privacy & Security → System &
-   App Protection Override**. Use **+ → Choose App…** to select the exact
-   copy of FreeTouchTool you run. Select **Choose Apps** and choose just
-   the app you want to control, such as TextEdit. Review **Ask First**
-   before allowing ongoing access. Avoid bypassing system protections.
-   Earlier versions may call this setting Accessibility or Device Control
-   and Data Access. See [Apple’s permission guide](https://support.apple.com/en-us/149699).
-5. For a limited-access trial, assign **Minimize window** to an enabled
-   gesture. Bring a blank TextEdit window to the front and try the gesture.
-   Check that exactly that window minimizes. Permission to control a window
-   may still leave keyboard shortcuts such as Command M unavailable.
+You need a Mac with a compatible trackpad. The build targets macOS 14 or later. Development uses Swift 6 and a recent macOS SDK on Apple silicon. Gesture detection depends on a private Apple framework that can change between macOS releases.
 
-The build is locally signed for personal use. It has no Apple notarization.
-If macOS blocks a downloaded copy, build from source locally. Keep macOS
-security protections enabled. The app uses a private Apple framework and
-does not support Mac App Store distribution.
+**From a ZIP** — Unzip the package, quit any running copy, drag FreeTouchTool.app to Applications and open it. This project uses a local signature and has no Apple notarization. If macOS blocks a downloaded build, build locally instead of disabling security protections.
 
-## Configure
+**From source** — Install the Apple Command Line Tools with `xcode-select --install` if needed. With a recent Swift 6 toolchain, run the following in Terminal.
 
-- **Add Gesture** lists gestures with no existing mapping. Choose a window
-  action or **Keyboard shortcut → Record**, then press the key combination.
-  Click Save. The recorder only listens while active in this app. Shortcuts
-  reserved by macOS may never reach the recorder.
-- To check delivery without making a gesture, open the editor and select
-  a running app under **Test in**. Make sure its front window is disposable.
-  Click **Test Action** and check the app name during the 12-second countdown.
-  With **Switch manually**, switch to the target after the countdown starts.
-  Leave it in front. Use **Stop Test** to cancel. The action is real, so
-  never try Close on work you need. Check the target window directly.
-  A request message alone does not confirm that anything changed.
-  A shortcut trial also needs window access to check the target safely.
-- Double-click a row or use its **…** menu to edit. The switch disables a
-  mapping. **… → Remove…** asks before deleting it.
-- Tap with three, four or five fingers. Double tap with three or four.
-  Swipe with three or four fingers in any main direction. Pinch or rotate
-  with two fingers. Raising sensitivity makes smaller movements count.
-- A single tap waits up to 310 milliseconds when its double tap has an
-  enabled mapping. Otherwise the first tap fires immediately. Repeated
-  contacts in the same movement do not repeat the action.
-- While Settings is active, gestures only update the preview. Switch to
-  another app to run actions, even with Settings still visible.
-  Opening the editor temporarily stops recognition.
-- Use **Pause Gestures** to stop reading the device and **Resume Gestures**
-  to reconnect. The menu bar and preview status menu also offer **Launch
-  at Login** and **Quit FreeTouchTool**. Set up login after installing.
-- Settings stay in local user preferences. No touch history is written to
-  disk. There is no network connection, account or cloud service.
+```sh
+git clone https://github.com/Onanmco/FreeTouchTool.git
+cd FreeTouchTool
+make package
+open build
+```
+
+Drag **FreeTouchTool.app** from the build folder to Applications. Open that copy before setting up permissions. The hand icon appears in the menu bar. There is no Dock icon. Choose **Settings…** from the hand menu or open the app again to return to Settings.
+
+## Your first gesture
+
+Try minimizing a blank TextEdit window with a three-finger swipe down.
+
+1. In Settings, touch the trackpad. The blue dots show finger positions. Swipe down and check the gesture name under **Live preview**. While Settings is active, gestures only update the preview.
+2. Click **Add Gesture**. Select **Three-finger swipe down** and **Minimize window**. Leave **Enabled** checked and click **Save**.
+3. Check [window access](#permissions) for TextEdit. Open a blank document and bring it to the front.
+4. Swipe down with three fingers together and lift. The document should minimize. Restore it from the Dock or TextEdit’s Window menu.
+
+<img src="docs/images/editor.png" alt="Add gesture with Three-finger swipe down selected, Minimize window enabled, and an App Exposé conflict warning" width="420">
+
+The warning names a possible macOS conflict. If App Exposé also runs, choose another gesture or review **System Settings → Trackpad**.
+
+### Send a shortcut
+
+Choose **Add Gesture → Four-finger tap → Keyboard shortcut**. Click **Record**, press **⌘ F**, then **Save**. Bring TextEdit forward, close Find if it is open, and tap with four fingers. Find should appear. The shortcut follows the active app, so the same keys can mean different things in different apps.
+
+## Permissions
+
+You can preview touches before granting window control. For a first trial, limit access to the app you plan to control.
+
+- On macOS 27.3, open **System Settings → Privacy & Security → System & App Protection Override**. Use **+ → Choose App…** to select the copy in Applications. Use **Choose Apps** to limit control to TextEdit. Review the options before granting access. [Apple’s permission guide](https://support.apple.com/en-us/149699)
+- On earlier systems look for **Accessibility** under **Privacy & Security**. Labels and available choices vary.
+- Keyboard shortcuts use a separate permission check. If **⌘ M** is unavailable, try **Minimize window** with access to the target app. Window control alone does not establish that keyboard events are allowed.
+- After replacing a locally signed build, check access again for that exact copy. Avoid granting unrestricted access just to diagnose a gesture.
+
+## Gesture reference
+
+| Fingers | Motion | Choices |
+| --- | --- | --- |
+| 3, 4 or 5 | Tap | Touch and lift together |
+| 3 or 4 | Double tap | Tap twice in quick succession |
+| 3 or 4 | Swipe | ← Left · → Right · ↑ Up · ↓ Down |
+| 2 | Pinch | Move together or apart |
+| 2 | Rotate | ↻ Clockwise · ↺ Counterclockwise |
+
+All 17 gestures can run **Minimize window**, **Zoom window**, **Close window** or a recorded shortcut. The front app decides how Zoom behaves and whether closing a document needs confirmation. Try Close only on disposable documents first.
+
+### Manage your mappings
+
+- Double-click a row or choose **… → Edit**. Each gesture has one row. Already assigned gestures disappear from the Add menu.
+- Turn off **Enabled** to keep a mapping without running it. Choose **… → Remove…** to delete it.
+- Move **Sensitivity** toward High for smaller movements. **Reset** returns it to the default. If single and double taps share a finger count, a single tap can wait up to 310 milliseconds for the second tap.
+- Choose **Pause Gestures** in the menu bar or the preview status menu. Choose **Resume Gestures** to reconnect. The editor also suspends recognition while open.
+- Choose **Launch at Login** to start automatically. To uninstall, disable that option, quit FreeTouchTool, remove its access in System Settings and move the app to the Trash.
 
 ## Troubleshooting
 
-- **Two actions at once** — Look under **System Settings → Trackpad** for
-  matching gestures, especially Look up, Mission Control, App Exposé, zoom
-  and rotation. Also check three-finger drag under Accessibility. Change the
-  mapping or turn off the conflicting gesture yourself. FreeTouchTool never
-  edits those settings.
-- **No dots** — Confirm the status says Listening. Pause and resume, or
-  choose Retry after a connection error. Listening means the device started.
-  Only actual contact confirms that the system is delivering data. Try the
-  probe below. macOS updates can change the private interface.
-- **Dots but no action** — Check the switch and the permission notice.
-  Check that the current copy has access to the app in front after an update.
-  Try Finder. Some apps ignore shortcuts or have no accessible window
-  buttons. A sent shortcut does not guarantee the app acted on it.
-- **Missing icon** — Check for hidden menu bar items. With FreeTouchTool
-  quit, `open /Applications/FreeTouchTool.app --args --settings`
-  opens Settings on that launch.
-- **Remove** — Turn off Launch at Login, quit, remove its access in
-  Privacy & Security and move it to the Trash.
-
-## Build and check
-
-Use Apple's Command Line Tools with Swift 6 and a recent macOS development
-kit. Run from the project folder. The build targets macOS 14 or newer for
-the current processor. Testing here used macOS 27.3 on Apple silicon.
-
-| Command | Result |
+| Symptom | What to check |
 | --- | --- |
-| `make package` | Builds and verifies the app and creates `build/FreeTouchTool.zip` |
-| `make sanity` | Starts the short set of essential checks |
-| `make regression` | Runs the broader checks for changes and previous bugs |
-| `make verify` | Checks verification coverage. Follow the [mandatory testing rules](docs/testing.md) for independent review |
-| `make probe` | Listens for 30 seconds and prints counts without storing positions |
-| `make replay` | Simulates all 17 gestures and ordinary movement |
-| `make session` | Exercises the device and simulated wake events with actions replaced by log messages |
+| No window or Dock icon | Open the app again or choose **Settings…** from the menu bar. |
+| No dots | Close the editor. Resume if paused. If disconnected, choose **Retry**. Listening means the device started. Touch the trackpad to check actual input. |
+| Gesture recognized but nothing happens | Confirm the row is enabled, bring the target app forward and check its permissions. Settings itself is preview-only. |
+| Two actions happen | Check macOS Trackpad settings and three-finger drag under Accessibility. Quit other gesture utilities while diagnosing. |
+| A shortcut fails in just one app | Try the keys directly in that app. Some commands require a particular window or selection. macOS may reserve a shortcut. |
 
-For the probe, switch to Finder, move a finger and tap once with three
-fingers. Check for moving frames, three peak contacts and one tap. See
-[the original report](Tests/RESULTS.md) and [its audit](docs/false-positive-investigation.md) for the limits of the old checks.
+## Development
 
-The private device interface is isolated in `Sources/Trackpad.swift`.
-Its layout follows the [MultitouchSupport header](https://github.com/lauschue/Remotastic/blob/main/MultitouchSupport.h).
-The app has no third-party dependencies.
+FreeTouchTool uses SwiftUI and AppKit. There are no third-party package dependencies. The Makefile builds for the current Mac’s processor. Use a recent SDK that includes the target-specific Accessibility API used in [Actions.swift](Sources/Actions.swift).
+
+```mermaid
+flowchart LR
+    A[Trackpad contacts] --> B[Recognize motion]
+    B --> C{Enabled mapping?}
+    C -->|No| D[Preview only]
+    C -->|Yes| E{Settings active?}
+    E -->|Yes| D
+    E -->|No| F[Check front app and access]
+    F --> G[Window control]
+    F --> H[Keyboard shortcut]
+```
+
+| Command | Purpose |
+| --- | --- |
+| `make app` | Build and check the signature of the standard app |
+| `make dev` | Build `build/FreeTouchToolDev.app` with a separate identifier and editor trial controls |
+| `make check` | Build the standard app and compare a short simulated gesture session with its expected output |
+| `make package` | Create `build/FreeTouchTool.zip` from the standard app |
+| `make probe` | Optionally inspect trackpad contact counts for 30 seconds |
+
+Quit other copies first. To open a development build with temporary settings, run the following from the project folder. Reuse the same profile value to check persistence.
+
+```sh
+make dev
+profile=$(uuidgen)
+open -n "$PWD/build/FreeTouchToolDev.app" --env FREETOUCH_PROFILE="$profile" --args --settings
+```
+
+Only the development editor shows **Test in** and **Test Action**. Choose a disposable target and start the 12-second countdown. For manual selection, switch apps after the countdown starts. **Stop Test** cancels. The action is real. Inspect the target window to confirm the outcome. The development build has its own access state.
+
+### Source map
+
+| Area | Files |
+| --- | --- |
+| Device input and recognition | [Trackpad](Sources/Trackpad.swift), [Tap](Sources/Tap.swift), [Gestures](Sources/Gestures.swift) |
+| Mapping storage, focus and dispatch | [Preferences](Sources/Preferences.swift), [Runtime](Sources/Runtime.swift), [Actions](Sources/Actions.swift) |
+| Menu bar, settings and recording | [App](Sources/App.swift), [Settings](Sources/Settings.swift), [Editor](Sources/Editor.swift) |
+
+The device layout follows the [MultitouchSupport header](https://github.com/lauschue/Remotastic/blob/main/MultitouchSupport.h). For changes to recognition, compare the generated motions in [Replay.swift](Tools/Replay.swift) with the [expected output](Tests/replay/expectations.txt). Replay checks recognition only. Use the [four core checks](docs/testing.md) to verify the editor and actual actions.
 
 ## License
 
