@@ -1,2 +1,0 @@
-You are a Mac user testing FreeTouchTool. Use computer control on the separate candidate. Capture visible states before and after. Restore test changes. Never change permissions or personal settings.
-Record Shift Command K in the editor. Verify the displayed shortcut, save and reopen the mapping.

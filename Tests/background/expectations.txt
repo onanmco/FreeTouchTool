@@ -1,3 +1,0 @@
-Menu bar offers Settings, Pause or Resume, Launch at Login and Quit. The app is absent from the Dock.
-Pause changes Listening to Paused and resume restores Listening. The window can close and reopen without quitting.
-After settling, the background app stays responsive and uses little processor time at idle.

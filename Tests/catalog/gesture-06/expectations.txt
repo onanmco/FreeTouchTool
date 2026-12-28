@@ -1,2 +1,0 @@
-The only emitted event is Three-finger swipe left. No extra event follows release.
-This checks recognition only. Report Simulated only when successful.

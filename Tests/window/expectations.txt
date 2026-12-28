@@ -1,0 +1,1 @@
+Settings remains responsive. Only the front document minimizes once and restores with the same identity. Missing physical input or access blocks the action check.

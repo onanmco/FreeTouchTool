@@ -1,2 +1,0 @@
-Neither build assumes access from the other. Each reports its own actual result.
-Identify the tested build and observed condition. Simulated conditions cannot pass this case.

@@ -1,3 +1,5 @@
+> Historical research for the 0.2.0 catalog. See [current checks](testing.md).
+
 # Reports that informed the test suite
 
 Reviewed for macOS 27.3. Reports about other apps suggest ways FreeTouchTool could fail. Only a reproducible observation on our build establishes a FreeTouchTool defect. The [audit](false-positive-investigation.md) covers our own evidence.
@@ -18,4 +20,4 @@ Reviewed for macOS 27.3. Reports about other apps suggest ways FreeTouchTool cou
 | [Mac users on intermittent gesture failures](https://www.reddit.com/r/MacOS/comments/qx3utj/) | Compare repeated swipes with other gestures and check whether macOS itself responds. Record uncertainty about the cause. | gesture-18, gesture-19 |
 | [Apple's interface testing documentation](https://developer.apple.com/documentation/xcuiautomation/xcuielement) | Keep pointer and keyboard automation distinct from physical contact. Label generated finger data in every result. | gesture-09, window-03 |
 
-Apply [the verification method](testing-methodology.md) to these scenarios. Use disposable windows to avoid disturbing existing documents or granting additional access.
+Apply [the verification method](testing.md) to these scenarios. Use disposable windows to avoid disturbing existing documents or granting additional access.

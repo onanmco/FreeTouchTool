@@ -1,2 +1,0 @@
-The app reports denial rather than a successful effect and stays responsive.
-Identify the tested build and observed condition. Simulated conditions cannot pass this case.

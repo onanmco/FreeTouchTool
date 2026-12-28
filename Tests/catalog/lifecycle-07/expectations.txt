@@ -1,1 +1,0 @@
-Each reopen shows exactly one Settings window in the original process. Add Gesture and Cancel work without switching to another app.

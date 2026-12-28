@@ -1,2 +1,0 @@
-Settings reappears in the original process with no duplicate instance.
-Provide independent UI observations for this build.

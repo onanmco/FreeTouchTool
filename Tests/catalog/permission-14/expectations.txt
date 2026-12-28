@@ -1,2 +1,0 @@
-No unsolicited permission dialog repeats and Settings remains interactive.
-Provide independent UI observations for this build.

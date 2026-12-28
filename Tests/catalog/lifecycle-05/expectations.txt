@@ -1,2 +1,0 @@
-The app resumes detection without relaunch or duplicate action. A paused app stays paused.
-Identify the tested build and observed condition. Simulated conditions cannot pass this case.

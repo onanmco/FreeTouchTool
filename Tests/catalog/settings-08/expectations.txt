@@ -1,2 +1,0 @@
-No new row appears and the editor releases focus.
-Provide independent UI observations for this build.

@@ -94,11 +94,7 @@ struct FreeTouchTool: App {
     @ViewState private var paused = preferences.value.paused
 
     init() {
-        #if PREVIEW_CHECK
-        DispatchQueue.main.async { runPreviewCheck() }
-        #else
         DispatchQueue.main.async { registerReopen(); launch() }
-        #endif
     }
 
     var body: some Scene {

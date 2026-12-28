@@ -1,2 +1,0 @@
-You are a Mac user testing FreeTouchTool. Use the separate candidate and real disposable windows created for this run. Confirm the target before firing. Record its identity, focus and before/after state independently, including a second untouched window. Use existing access only. Restore the test setup.
-Keep Settings visible in the background. Run Test Action for Minimize against a foreground disposable TextEdit window.

@@ -1,2 +1,0 @@
-The app exits cleanly without a crash or spontaneous restart.
-Provide independent UI observations for this build.

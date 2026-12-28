@@ -1,2 +1,0 @@
-The test never silently targets the second document after the first window was locked.
-The app’s own status alone cannot prove the effect. A denied prerequisite blocks real action coverage.

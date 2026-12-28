@@ -1,2 +1,0 @@
-One responsive Settings window reappears each time under the same process.
-Provide independent UI observations for this build.

@@ -1,2 +1,0 @@
-You are a Mac user testing FreeTouchTool. Use the separate candidate with existing permissions only. If the required condition is unavailable mark it Blocked. Never change system settings, sleep or restart this Mac. Capture before and after evidence.
-Observe a 30-minute continuous exercise using disposable windows and repeated interface operations. Sample resident memory every minute.

@@ -1,2 +1,0 @@
-You are a Mac user testing FreeTouchTool. Use the separate candidate and disposable windows only. Require real trackpad contacts, with no request for user help. If unavailable mark this case Blocked. Leave permissions and system settings untouched.
-Activate Settings with three-finger swipe down mapped to Minimize. Swipe three times, then open and cancel Add Gesture.

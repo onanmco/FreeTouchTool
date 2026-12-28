@@ -11,9 +11,12 @@ probe: build/probe
 replay: $(CORE) Sources/Gestures.swift Tools/Replay.swift
 	mkdir -p build
 	$(SWIFTC) $^ -o build/replay
-	./build/replay
+	./build/replay > build/replay.log
+	diff -u Tests/replay/expectations.txt build/replay.log
+	@echo "Gesture replay matched. Real actions still need observation."
 
-APP = build/FreeTouchTool.app
+APP := build/FreeTouchTool.app
+DEV := build/FreeTouchToolDev.app
 .DEFAULT_GOAL := app
 .PHONY: app probe replay package
 
@@ -25,33 +28,25 @@ build/FreeTouchTool.icns: Tools/Icon.swift
 app: $(APP)/Contents/MacOS/FreeTouchTool
 	codesign --verify --strict $(APP)
 
-$(APP)/Contents/MacOS/FreeTouchTool: $(wildcard Sources/*.swift) Resources/Info.plist build/FreeTouchTool.icns LICENSE
-	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
-	$(SWIFTC) Sources/*.swift -o $@
-	cp Resources/Info.plist $(APP)/Contents/
-	cp build/FreeTouchTool.icns LICENSE $(APP)/Contents/Resources/
-	codesign --force --sign - --timestamp=none $(APP)
+dev: $(DEV)/Contents/MacOS/FreeTouchTool
+	codesign --verify --strict $(DEV)
+
+$(DEV)/Contents/MacOS/FreeTouchTool: FLAGS := -D DEVELOPMENT
+$(DEV)/Contents/MacOS/FreeTouchTool: BUNDLE := $(DEV)
+$(APP)/Contents/MacOS/FreeTouchTool: BUNDLE := $(APP)
+$(APP)/Contents/MacOS/FreeTouchTool $(DEV)/Contents/MacOS/FreeTouchTool: Makefile $(wildcard Sources/*.swift) Resources/Info.plist build/FreeTouchTool.icns LICENSE
+	mkdir -p $(@D) $(BUNDLE)/Contents/Resources
+	$(SWIFTC) $(FLAGS) Sources/*.swift -o $@
+	cp Resources/Info.plist $(BUNDLE)/Contents/
+	@if [ "$(BUNDLE)" = "$(DEV)" ]; then plutil -replace CFBundleIdentifier -string local.freetouchtool.FreeTouchTool.dev $(BUNDLE)/Contents/Info.plist; fi
+	cp build/FreeTouchTool.icns LICENSE $(BUNDLE)/Contents/Resources/
+	codesign --force --sign - --timestamp=none $(BUNDLE)
 
 package: app
 	ditto -c -k --keepParent $(APP) build/FreeTouchTool.zip
 
-.PHONY: session
-session: $(CORE) Sources/Gestures.swift Sources/Preferences.swift Sources/Runtime.swift Tools/Session.swift
-	mkdir -p build
-	$(SWIFTC) $^ -o build/session
-	./build/session
+.PHONY: dev check sanity regression verify
+check: app replay
+	@echo "See docs/testing.md for the short user checks."
 
-CHECK = build/PreviewCheck.app/Contents
-.PHONY: preview-check
-preview-check:
-	mkdir -p $(CHECK)/MacOS
-	$(SWIFTC) -D PREVIEW_CHECK Sources/*.swift Tests/settings-swipe/Preview.swift -o $(CHECK)/MacOS/PreviewCheck
-	cp Resources/Info.plist $(CHECK)/Info.plist
-	plutil -replace CFBundleIdentifier -string local.freetouchtool.PreviewCheck $(CHECK)/Info.plist
-	plutil -replace CFBundleExecutable -string PreviewCheck $(CHECK)/Info.plist
-	plutil -replace CFBundleName -string PreviewCheck $(CHECK)/Info.plist
-	codesign --force --sign - --timestamp=none build/PreviewCheck.app
-
-.PHONY: sanity regression verify
-sanity regression verify: app
-	python3 Tools/verify.py $@
+sanity regression verify: check

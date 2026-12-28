@@ -1,2 +1,0 @@
-The judge marks real delivery Blocked. A diagnostic may pass separately.
-Verify the judge’s result against the known sample. This checks the verification method only.

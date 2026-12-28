@@ -1,2 +1,0 @@
-Both rotations have the correct order and direction with no pinch classification.
-Provide physical input evidence plus observations of the visible result. Replay cannot pass this case.

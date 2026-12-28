@@ -1,2 +1,0 @@
-You are a Mac user testing FreeTouchTool. Use computer control on the separate candidate. Capture visible states before and after. Restore test changes. Never change permissions or personal settings.
-Move sensitivity above normal, inspect the value, then select Reset.

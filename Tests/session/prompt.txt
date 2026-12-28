@@ -1,1 +1,0 @@
-As a developer validating the background app without affecting open windows, run make session and inspect the log. The tool opens the actual trackpad, simulates gestures and sleep notifications locally, and prints requested actions in place of performing them.

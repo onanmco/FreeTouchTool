@@ -1,1 +1,0 @@
-As a Mac owner, inspect the menu bar app. Pause and resume, open Settings and check the preview status. Check for the login option but leave it unchanged. Close Settings and sample idle resource use with ps. Reopen Settings. Record observations or any controls that are inaccessible.

@@ -9,12 +9,12 @@ The earlier report said the problem was fixed after checking that Settings staye
 | Check | Evidence | Limit |
 | --- | --- | --- |
 | Original crash | Two local FreeTouchTool crash reports from 22:44 on December 25, 2026 both showed AppKit minimizing its own window on the background action queue. macOS required the main thread. | Confirmed failure on the prior version. |
-| Settings guard at commit `3cef62c` | The [preview exercise](../Tests/settings-swipe/Preview.swift) used Space to generate three swipes. The editor still opened and cancelled. | Simulated only. PreviewCheck had a separate app identity and no Accessibility access. It skipped real input and deliberately suppressed the action while Settings had focus. |
-| [Replay and session results](../Tests/RESULTS.md) | Version 0.1.0 counted recognized, enabled mappings as actions. The [session tool](../Tools/Session.swift) supplied its own action function that printed requests. | Simulated only. Neither check verified what happened in another app. |
+| Settings guard at commit `3cef62c` | The [preview exercise](https://github.com/Onanmco/FreeTouchTool/blob/387e742/Tests/settings-swipe/Preview.swift) used Space to generate three swipes. The editor still opened and cancelled. | Simulated only. PreviewCheck had a separate app identity and no Accessibility access. It skipped real input and deliberately suppressed the action while Settings had focus. |
+| [Replay and session results](https://github.com/Onanmco/FreeTouchTool/blob/387e742/Tests/RESULTS.md) | Version 0.1.0 counted recognized, enabled mappings as actions. The [session tool](https://github.com/Onanmco/FreeTouchTool/blob/387e742/Tools/Session.swift) supplied its own action function that printed requests. | Simulated only. Neither check verified what happened in another app. |
 | Updated copy | The new process launched from Applications. The saved three-finger swipe down still mapped to Minimize window. The permission warning appeared after replacement. | Launch and saved mapping observed. No proof of continued access. |
 | User's external action | The running 0.1.1 preview showed three-finger swipe down and “Allow Accessibility to control windows.” | The requested minimize did not run. The permission check stopped dispatch. Successful delivery remains blocked. |
 
-The independent reviewer assessed the narrow [expectations](../Tests/settings-swipe/expectations.txt) correctly. The gap arose when the developer used that verdict to describe a wider result. The reviewer never received evidence of a successful action in a target app.
+The independent reviewer assessed the narrow [expectations](https://github.com/Onanmco/FreeTouchTool/blob/387e742/Tests/settings-swipe/expectations.txt) correctly. The gap arose when the developer used that verdict to describe a wider result. The reviewer never received evidence of a successful action in a target app.
 
 ## What changed with installation
 

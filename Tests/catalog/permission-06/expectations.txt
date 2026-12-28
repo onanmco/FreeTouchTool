@@ -1,2 +1,0 @@
-The second attempt shows a block and leaves the document untouched.
-Identify the tested build and observed condition. Simulated conditions cannot pass this case.

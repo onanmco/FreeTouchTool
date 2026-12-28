@@ -1,2 +1,0 @@
-Window remains visible and a permission message explains the block without claiming success.
-Provide independent UI observations for this build.

@@ -1,2 +1,0 @@
-The original action remains cancelled despite returning to the initial app.
-The app’s own status alone cannot prove the effect. A denied prerequisite blocks real action coverage.

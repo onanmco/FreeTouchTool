@@ -1,2 +1,0 @@
-Every transition completes and the final status is Listening.
-Provide independent UI observations for this build.

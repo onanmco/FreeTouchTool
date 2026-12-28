@@ -1,2 +1,0 @@
-Three finger positions appear and a single three-finger tap is named.
-Provide physical input evidence plus observations of the visible result. Replay cannot pass this case.

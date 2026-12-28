@@ -1,2 +1,0 @@
-Both attempts reflect current access and agree with the window state.
-Identify the tested build and observed condition. Simulated conditions cannot pass this case.

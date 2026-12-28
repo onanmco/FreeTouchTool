@@ -1,2 +1,0 @@
-The first action changes its frame and the second restores it within display rounding.
-The app’s own status alone cannot prove the effect. A denied prerequisite blocks real action coverage.

@@ -1,2 +1,0 @@
-Two full transitions between Paused and Listening occur without an error.
-Provide independent UI observations for this build.

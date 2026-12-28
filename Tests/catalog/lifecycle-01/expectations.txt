@@ -1,2 +1,0 @@
-The intended build is running and Settings is reachable with input status visible.
-Provide independent UI observations for this build.

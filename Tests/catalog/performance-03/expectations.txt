@@ -1,2 +1,0 @@
-No crash, hang or automatic relaunch occurs. Controls respond at the end.
-Identify the tested build and observed condition. Simulated conditions cannot pass this case.

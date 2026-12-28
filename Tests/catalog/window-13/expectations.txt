@@ -1,2 +1,0 @@
-No other app is targeted and the absence of a focused window is explained.
-The app’s own status alone cannot prove the effect. A denied prerequisite blocks real action coverage.

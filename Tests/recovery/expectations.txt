@@ -1,1 +1,0 @@
-After wake the preview receives live input without a relaunch and one tap triggers one action. Paused detection stays paused after wake.

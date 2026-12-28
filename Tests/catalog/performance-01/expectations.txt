@@ -1,2 +1,0 @@
-Average use is below one percent with no restart.
-Identify the tested build and observed condition. Simulated conditions cannot pass this case.

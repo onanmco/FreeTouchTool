@@ -1,2 +1,0 @@
-You are a Mac user testing FreeTouchTool. Use the gesture replay tool. Save the input scenario and emitted events. Record simulated coverage separately from real operation.
-Replay the quiet session with parallel scrolling, one moving finger, long rest and brief contact.

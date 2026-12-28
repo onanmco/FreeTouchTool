@@ -1,2 +1,0 @@
-You are a Mac user testing FreeTouchTool. Use the separate candidate with existing permissions only. If the required condition is unavailable mark it Blocked. Never change system settings, sleep or restart this Mac. Capture before and after evidence.
-After successful authorized window actions on disposable windows, inspect process identity, crash reports and ability to open the editor.

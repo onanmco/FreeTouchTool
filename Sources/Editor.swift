@@ -12,14 +12,15 @@ struct Editor: View {
     @ViewState private var recording = false
     @ViewState private var monitor: Any?
     @ViewState private var recorded: Shortcut?
+    #if DEVELOPMENT
     @ViewState private var selectedPID: pid_t = 0
     @ViewState private var selectedWindow: AXUIElement?
     @ViewState private var remaining = 0
     @ViewState private var target: NSRunningApplication?
     @ViewState private var result = ""
     @ViewState private var trial: Task<Void, Never>?
+    #endif
     @Environment(\.dismiss) private var dismiss
-
     private var choices: [Gesture] {
         Gesture.allCases.filter { item in
             original == item || !preferences.value.mappings.contains { $0.gesture == item }
@@ -49,6 +50,7 @@ struct Editor: View {
         }
     }
 
+    #if DEVELOPMENT
     private func cancelTrial() {
         trial?.cancel()
         trial = nil
@@ -133,7 +135,7 @@ struct Editor: View {
             }
         }
     }
-
+    #endif
     private func save() {
         updatePreferences { value in
             if let index = value.mappings.firstIndex(where: { $0.gesture == original }) {
@@ -183,7 +185,10 @@ struct Editor: View {
                     Toggle("Enabled", isOn: $mapping.enabled)
                 }
             }
+            #if DEVELOPMENT
             .disabled(trial != nil)
+            #endif
+            #if DEVELOPMENT
             Picker("Test in", selection: $selectedPID) {
                 Text("Switch manually").tag(pid_t(0))
                 ForEach(NSWorkspace.shared.runningApplications.filter {
@@ -204,13 +209,18 @@ struct Editor: View {
                     Text(result.isEmpty ? "Runs the selected action after 12 seconds." : result)
                 }
             }.font(.callout).fixedSize(horizontal: false, vertical: true)
+            #endif
             Label("May conflict with \(mapping.gesture.conflict). Check Trackpad in System Settings.",
                   systemImage: "exclamationmark.triangle")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Save", action: save).keyboardShortcut(.defaultAction).disabled(recording || trial != nil)
+                Button("Save", action: save).keyboardShortcut(.defaultAction)
+                    .disabled(recording)
+                    #if DEVELOPMENT
+                    .disabled(trial != nil)
+                    #endif
             }
         }
         .padding(24).frame(width: 420)
@@ -218,6 +228,7 @@ struct Editor: View {
             setEditing(true)
             if case .shortcut(let key) = mapping.action { recorded = key }
         }
+        #if DEVELOPMENT
         .onChange(of: selectedPID) { result = "" }
         .onChange(of: mapping) { result = "" }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didActivateApplicationNotification)) { note in
@@ -225,6 +236,13 @@ struct Editor: View {
                   let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
             lockTarget(app)
         }
-        .onDisappear { cancelTrial(); stopRecording(); setEditing(false) }
+        #endif
+        .onDisappear {
+            #if DEVELOPMENT
+            cancelTrial()
+            #endif
+            stopRecording()
+            setEditing(false)
+        }
     }
 }

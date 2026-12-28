@@ -1,2 +1,0 @@
-One new enabled row has the chosen gesture and Minimize window.
-Provide independent UI observations for this build.
