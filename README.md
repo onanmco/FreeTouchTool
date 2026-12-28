@@ -24,7 +24,9 @@ make package
 open build
 ```
 
-Unzip **FreeTouchTool.zip** and drag the extracted **FreeTouchTool.app** to Applications. Open that copy before setting up permissions. The hand icon appears in the menu bar. There is no Dock icon. Choose **Settings…** from the hand menu or open the app again to return to Settings.
+Run `make setup-signing` once per Mac. It creates a local signing certificate in your login Keychain. If macOS asks to let **codesign** use **FreeTouchTool Local Signing**, **Allow** works once. **Always Allow** lets codesign use that key for future builds.
+
+Quit any running copy. Move **build/FreeTouchTool.app** to Applications and open it there. The ZIP contains the same signed app. The hand icon appears in the menu bar. There is no Dock icon. Choose **Settings…** from the hand menu or open the app again to return to Settings.
 
 ## Your first gesture
 
@@ -108,7 +110,15 @@ flowchart LR
 | `make verify` | Run the automated checks and prepare the guided tests |
 | `make probe` | Inspect trackpad contact counts for 30 seconds |
 
-Keep the original signing key. The build stops if the pinned identity is missing. Quit FreeTouchTool before starting the guide. Manual checks use isolated settings and require a physical trackpad. See the [testing guide](docs/testing.md) for signing, updates and saved reports.
+Keep the original signing key. The build stops if that key or its certificate is missing.
+
+### Verify a release
+
+1. Quit FreeTouchTool and run `make verify`. This runs the automated checks and opens the manual guide.
+2. Confirm that Settings shows **Test profile**. Complete the 10 steps with a trackpad and blank TextEdit documents. The guide saves each answer. To continue later, click **Pause** and run `make manual` when ready.
+3. Run `make report` to check the results. All 10 steps must pass on the same build. Reopen FreeTouchTool normally to use your personal mappings.
+
+See the [testing guide](docs/testing.md) for update checks and saved reports.
 
 ### Source map
 
