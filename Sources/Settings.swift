@@ -64,8 +64,6 @@ struct SettingsView: View {
     private func refreshAccess() {
         trusted = AXIsProcessTrusted() || windowAccess(for: "com.apple.TextEdit")
         keyboard = CGPreflightPostEventAccess()
-        print("TextEdit window access: \(windowAccess(for: "com.apple.TextEdit")), keyboard access: \(keyboard)")
-        fflush(nil)
     }
     @ViewState private var draft: Draft?
     @ViewState private var removing: Mapping?

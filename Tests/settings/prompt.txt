@@ -1,1 +1,0 @@
-As a new user open the packaged app with isolated preferences. Add a three-finger swipe down mapped to Minimize window. Edit, disable and re-enable the mapping. Quit, relaunch with the same profile, and check the saved row. Pause and resume. Close Settings and open the app again. Compare the development editor separately.

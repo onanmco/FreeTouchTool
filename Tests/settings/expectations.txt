@@ -1,1 +1,0 @@
-Add and Edit show the mapping, enabled switch and save controls. Only the development editor has Test in and Test Action. No duplicate rows. The saved enabled mapping survives relaunch. Status changes to Paused then Listening. Reopening shows one responsive Settings window.

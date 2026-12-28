@@ -45,7 +45,7 @@ struct Preferences: Codable, Equatable {
         return .standard
     }
 
-    static func load() -> Preferences {
+    static func load(from storage: UserDefaults = storage) -> Preferences {
         guard let data = storage.data(forKey: "preferences"),
               let saved = try? JSONDecoder().decode(Preferences.self, from: data) else {
             return Preferences()
@@ -53,8 +53,23 @@ struct Preferences: Codable, Equatable {
         return saved
     }
 
-    func save() {
+    func save(to storage: UserDefaults = Self.storage) {
         guard let data = try? JSONEncoder().encode(self) else { return }
-        Self.storage.set(data, forKey: "preferences")
+        storage.set(data, forKey: "preferences")
+    }
+
+    func action(for gesture: Gesture) -> Action? {
+        guard !paused else { return nil }
+        return mappings.first { $0.gesture == gesture && $0.enabled }?.action
+    }
+
+    mutating func put(_ mapping: Mapping, replacing original: Gesture? = nil) {
+        guard !mappings.contains(where: { $0.gesture == mapping.gesture && $0.gesture != original }) else { return }
+        if let original {
+            guard let index = mappings.firstIndex(where: { $0.gesture == original }) else { return }
+            mappings[index] = mapping
+        } else {
+            mappings.append(mapping)
+        }
     }
 }

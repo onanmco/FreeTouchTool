@@ -146,3 +146,8 @@ func recognize(_ frame: Frame, state: inout Recognition, sensitivity: Double,
     if !deferred { events.append(tap) }
     return events
 }
+
+func cancelOnFocusChange(_ state: inout Recognition) {
+    state.pending = nil
+    if state.sequence != nil { state.consumed = true }
+}

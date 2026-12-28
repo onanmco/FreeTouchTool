@@ -1,1 +1,0 @@
-As a user with three-finger swipe down enabled for Minimize, swipe on Settings first. Then bring a blank TextEdit window forward with a second blank document as a control. Swipe down once and restore the target.

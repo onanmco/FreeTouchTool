@@ -67,9 +67,9 @@ private func handle(_ gesture: Gesture) {
     let mapping = preferences.value.mappings.first { $0.gesture == gesture }
     info.outcome = mapping == nil ? "No action assigned" : (mapping?.enabled == true ? "Checking action…" : "Disabled")
     preview.send(info)
-    guard let mapping, mapping.enabled else { return }
+    guard let action = preferences.value.action(for: gesture) else { return }
     let count = info.count
-    perform(mapping.action) { result in
+    perform(action) { result in
         if preview.value.count == count { preview.value.outcome = result }
     }
 }
@@ -136,8 +136,7 @@ func launch() {
         MainActor.assumeIsolated {
             expiry?.cancel()
             expiry = nil
-            recognition.pending = nil
-            if recognition.sequence != nil { recognition.consumed = true }
+            cancelOnFocusChange(&recognition)
         }
     })
     observers.append(center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil,
