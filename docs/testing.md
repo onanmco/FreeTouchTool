@@ -27,3 +27,9 @@ Run `make report` to read the latest summary. It returns a failure code for miss
 Each run keeps `report.json` and `report.md` under `~/Library/Application Support/FreeTouchTool/Manual Tests/<run identifier>/`. You can read these files without the guide. Cleaning the build folder keeps these reports. Keep earlier reports when fixing issues.
 
 When working with an assistant, have it run `make verify` and stop after opening the guide. Complete the steps independently. When you return, the assistant reads `make report`, fixes failures, runs the automated checks and prepares a new run.
+
+## Gesture recordings
+
+Follow the [recording guide](gesture-recording.md) to capture and review
+a three-finger swipe down and a two-finger scroll. Run `make gestures` to
+require both recordings. Check actual window behavior in the manual guide.

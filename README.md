@@ -109,6 +109,9 @@ flowchart LR
 | `make report` | Read the latest saved results |
 | `make verify` | Run the automated checks and prepare the guided tests |
 | `make probe` | Inspect trackpad contact counts for 30 seconds |
+| `make gesture-test` | Build the gesture recorder and replay tool |
+| `make gesture-record` | [Record a swipe and a scroll](docs/gesture-recording.md) |
+| `make gestures` | Replay both reviewed recordings 100 times |
 
 Keep the original signing key. The build stops if that key or its certificate is missing.
 
