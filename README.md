@@ -105,23 +105,15 @@ flowchart LR
 | `make setup-signing` | Create or reuse the local signing certificate once per Mac |
 | `make check` | Build, verify the signature and run Swift Testing |
 | `make package` | Check and create `build/FreeTouchTool.zip` |
-| `make manual` | Open or resume the separate manual guide with the checked release |
-| `make report` | Read the latest saved results |
-| `make verify` | Run the automated checks and prepare the guided tests |
+| `make verify` | Run automated checks and package the signed app |
 | `make probe` | Inspect trackpad contact counts for 30 seconds |
 | `make gesture-test` | Build the gesture recorder and replay tool |
-| `make gesture-record` | [Record a swipe and a scroll](docs/gesture-recording.md) |
-| `make gestures` | Replay both reviewed recordings 100 times |
+| `make gesture-record` | [Record missing gestures](docs/gesture-recording.md) |
+| `make gestures` | Replay all saved recordings 100 times |
 
 Keep the original signing key. The build stops if that key or its certificate is missing.
 
-### Verify a release
-
-1. Quit FreeTouchTool and run `make verify`. This runs the automated checks and opens the manual guide.
-2. Confirm that Settings shows **Test profile**. Complete the 10 steps with a trackpad and blank TextEdit documents. The guide saves each answer. To continue later, click **Pause** and run `make manual` when ready.
-3. Run `make report` to check the results. All 10 steps must pass on the same build. Reopen FreeTouchTool normally to use your personal mappings.
-
-See the [testing guide](docs/testing.md) for update checks and saved reports.
+See the [testing guide](docs/testing.md) for automated checks.
 
 ### Source map
 
@@ -131,7 +123,7 @@ See the [testing guide](docs/testing.md) for update checks and saved reports.
 | Mapping storage, focus and dispatch | [Preferences](Sources/Preferences.swift), [Runtime](Sources/Runtime.swift), [Actions](Sources/Actions.swift) |
 | Menu bar, settings and recording | [App](Sources/App.swift), [Settings](Sources/Settings.swift), [Editor](Sources/Editor.swift) |
 
-The device layout follows the [MultitouchSupport header](https://github.com/lauschue/Remotastic/blob/main/MultitouchSupport.h). See [Swift tests](Tests/) and the [manual guide](Manual/).
+The device layout follows the [MultitouchSupport header](https://github.com/lauschue/Remotastic/blob/main/MultitouchSupport.h). See [Swift tests](Tests/) and the [recording guide](docs/gesture-recording.md).
 
 ## License
 

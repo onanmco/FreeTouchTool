@@ -1,2 +1,1 @@
-Only add reviewed physical recordings here. Keep the original staged files in
-build/Recordings until review. See docs/gesture-recording.md.
+One physical recording per gesture plus a two-finger scroll. See [recording instructions](../../docs/gesture-recording.md).

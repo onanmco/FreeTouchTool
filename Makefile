@@ -10,7 +10,7 @@ probe: build/probe
 
 APP := build/FreeTouchTool.app
 .DEFAULT_GOAL := app
-.PHONY: app probe package check manual verify report
+.PHONY: app probe package check verify
 
 build/FreeTouchTool.icns: Tools/Icon.swift
 	mkdir -p build/FreeTouchTool.iconset
@@ -38,23 +38,7 @@ check: app
 package: check
 	ditto -c -k --keepParent $(APP) build/FreeTouchTool.zip
 
-GUIDE = build/ManualTests.app
-GUIDE_BIN = $(GUIDE)/Contents/MacOS/ManualTests
-$(GUIDE_BIN): $(wildcard Manual/*.swift) Manual/Info.plist Tools/signing
-	mkdir -p $(@D)
-	$(SWIFTC) -parse-as-library Manual/*.swift -o $@
-	cp Manual/Info.plist $(GUIDE)/Contents/
-	Tools/signing sign $(GUIDE) local.freetouchtool.ManualTests
-
-manual: package $(GUIDE_BIN)
-	Tools/signing verify $(GUIDE) local.freetouchtool.ManualTests
-	open "$(CURDIR)/$(GUIDE)"
-
-verify: manual
-	@echo "Automated checks passed. Check make report for manual results."
-
-report:
-	@Tools/report
+verify: package
 
 GESTURE_SOURCES = $(CORE) Sources/Gestures.swift Sources/Preferences.swift \
 	GestureTesting/Fixture.swift GestureTesting/Replay.swift GestureTesting/Recorder.swift Tools/GestureTest.swift

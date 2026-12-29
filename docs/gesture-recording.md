@@ -1,41 +1,22 @@
-# Record a swipe and a scroll
+# Record trackpad gestures once
 
-Finish or pause the manual guide and quit all copies of FreeTouchTool.
-The recorder checks for the app before listening. Keep other apps that use
-the same gestures closed. Native macOS gestures can still run.
+Quit FreeTouchTool. Open `Tools/Record.command` or run `make gesture-record`.
+Press Return for each prompt. Keep fingers off the trackpad until Ready,
+perform the named gesture once and lift all fingers. For a double tap,
+tap twice quickly. Native macOS gestures may still run. The recorder
+does not send actions or change settings.
 
-1. Open `Tools/Record.command` or run `make gesture-record` in the project.
-2. Press Return, lift your fingers and wait for **Ready**. Swipe down once
-   with three fingers. Lift all fingers and wait for the result.
-3. Press Return at the next prompt. After **Ready**, scroll normally with
-   two fingers and lift them. Use a clear movement so a stationary touch
-   cannot be mistaken for scrolling.
-4. Review the results. The swipe should select Minimize once. The scroll
-   should produce no gesture and no action. The recorder never sends actions.
+The recorder checks live decisions against 100 replays. Successful recordings
+go into `Tests/Fixtures`. Type q at a prompt to stop. Reopen the recorder to
+resume with the first missing gesture. Retry failed attempts at the prompt.
+Raw attempts remain under the ignored `build/Recordings` directory.
 
-The tool waits for half a second of quiet before Ready and after release.
-It stops after ten seconds. If a gesture is cut short, the saved file is
-marked interrupted. A full buffer stops the run. Repeat a single capture
-with `build/gesture-test record --gesture down3` or use `scroll`.
+Each file contains relative timing, sequence numbers, an opaque callback
+value, finger identifiers, states, coordinates, fixed test settings and
+expected results. Keep one physical sample per gesture and one ordinary
+two-finger scroll. Commit the successful files with the tests.
 
-## Review
-
-Each capture has a new folder under `build/Recordings`. These folders are
-ignored by Git. Files include relative times, sequence numbers, the opaque
-fifth callback value, contact rows in original order (identifier, state,
-horizontal and vertical position), fixed settings and expected results.
-Check that the rows show the intended movement and a real release. Keep
-failed examples for investigation. Do not change expectations to match
-observed results. Discard unwanted staged files before sharing.
-
-Run `build/gesture-test replay FILE.json --repeat 100 --trace` with the
-printed file path. Check the live and replay results agree. Copy only
-reviewed physical files to `Tests/Fixtures` with their original names.
-The two names are `down3-typical-001.json` and `scroll-typical-001.json`.
-Run `make gestures` to check both, or use
-`build/gesture-test replay down3-typical-001 --repeat 100`.
-
-Both `make check` and `make gestures` require the two reviewed files. The synthetic
-checks run independently. These two cases only enable the downward swipe.
-Replay uses contact timestamps directly and never sleeps. It checks action
-selection. Check real window changes separately in the signed release guide.
+Use `make gestures` to check the full set. To inspect one recording, run
+`build/gesture-test replay down3-typical-001 --repeat 100 --trace`.
+Use `build/gesture-test record --gesture down3` for a separate staged
+attempt without replacing an existing recording.

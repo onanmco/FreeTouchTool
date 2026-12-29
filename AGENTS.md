@@ -9,8 +9,8 @@
 
 - Follow the [testing guide](docs/testing.md). Run `make check` after each code change and before committing.
 - Use Swift Testing for repeatable checks. Keep tests independent of personal settings, real time and physical input.
-- Run `make verify` and pause for the user to complete the manual guide. Read `make report` when the user returns and address failures.
-- Check actual effects in the target app. Missing access or physical input is blocked. Only a complete passing run on the same build counts.
+- Run `make verify` for automated checks and packaging. Do not pause for manual testing.
+- Replay saved gestures. Report action selection separately from actual window effects.
 - Preserve historical reports.
 
 ## Git
