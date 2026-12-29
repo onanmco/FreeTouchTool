@@ -23,12 +23,28 @@ extension ContactSample: Codable {
 }
 
 enum Scenario: String, Codable, CaseIterable {
-    case down3, scroll
+    case tap3, tap4, tap5, double3, double4
+    case left3, right3, up3, down3, left4, right4, up4, down4
+    case pinchIn, pinchOut, clockwise, counterclockwise, scroll
+
     var id: String { rawValue + "-typical-001" }
-    var fingers: Int { self == .down3 ? 3 : 2 }
-    var expected: Outcome {
-        self == .down3 ? Outcome(gestures: ["down3"], actions: ["minimize"]) : Outcome()
+    var gesture: Gesture? { Gesture.allCases.first { String(describing: $0) == rawValue } }
+    var instruction: String { gesture?.rawValue ?? "Scroll with two fingers" }
+    var fingers: Int {
+        switch self {
+        case .tap3, .double3, .left3, .right3, .up3, .down3: 3
+        case .tap4, .double4, .left4, .right4, .up4, .down4: 4
+        case .tap5: 5
+        default: 2
+        }
     }
+    var expected: Outcome {
+        self == .scroll ? Outcome() : Outcome(gestures: [rawValue], actions: ["minimize"])
+    }
+    var configuration: RecordingConfiguration {
+        RecordingConfiguration(gesture: self == .scroll ? "down3" : rawValue)
+    }
+
 }
 
 struct Outcome: Codable, Equatable, CustomStringConvertible {
@@ -50,7 +66,7 @@ struct RecordingEvent: Codable, Equatable {
     }
 }
 
-struct SwipeConfiguration: Codable, Equatable {
+struct RecordingConfiguration: Codable, Equatable {
     var sensitivity = 1.0
     var paused = false
     var gesture = "down3"
@@ -58,8 +74,13 @@ struct SwipeConfiguration: Codable, Equatable {
     var enabled = true
 
     var preferences: Preferences {
-        Preferences(mappings: [Mapping(gesture: .down3, action: .minimize, enabled: enabled)],
-                    sensitivity: sensitivity, paused: paused)
+        // Enable both members of a tap pair so a stray single is observable.
+        var gestures = Gesture.allCases.filter { String(describing: $0) == gesture }
+        if let target = gestures.first {
+            gestures += Gesture.allCases.filter { $0.doubleTap == target || target.doubleTap == $0 }
+        }
+        let mappings = gestures.map { Mapping(gesture: $0, action: .minimize, enabled: enabled) }
+        return Preferences(mappings: mappings, sensitivity: sensitivity, paused: paused)
     }
 }
 
@@ -71,7 +92,7 @@ struct Fixture: Codable, Equatable {
     var id: String
     var source: Source
     var scenario: Scenario
-    var configuration = SwipeConfiguration()
+    var configuration = RecordingConfiguration()
     var durationNs: UInt64
     var interrupted = false
     var events: [RecordingEvent]
@@ -80,7 +101,7 @@ struct Fixture: Codable, Equatable {
     enum Source: String, Codable { case physical, synthetic }
 
     func validate() throws {
-        guard schemaVersion == 1, id == scenario.id, configuration == SwipeConfiguration(),
+        guard schemaVersion == 1, id == scenario.id, configuration == scenario.configuration,
               expected == scenario.expected else { throw RecordingError("Unsupported fixture or expectation") }
         guard !interrupted, durationNs <= 30_000_000_000, (1...packetLimit).contains(events.count),
               events.first?.contactTime == 0 else { throw RecordingError("Incomplete recording") }
@@ -124,4 +145,20 @@ struct Fixture: Codable, Equatable {
         try fixture.validate()
         return fixture
     }
+}
+
+func physicalRecording(_ scenario: Scenario, in directory: URL) throws -> Fixture {
+    let url = directory.appendingPathComponent(scenario.id + ".json")
+    let fixture = try Fixture.decode(Data(contentsOf: url))
+    guard fixture.source == .physical, fixture.scenario == scenario else {
+        throw RecordingError("Wrong recording for " + scenario.id)
+    }
+    return fixture
+}
+
+func missingRecordings(in directory: URL) throws -> [Scenario] {
+    let files = try FileManager.default.contentsOfDirectory(atPath: directory.path).filter { $0.hasSuffix(".json") }
+    let expected = Scenario.allCases.map { $0.id + ".json" }
+    guard Set(files).isSubset(of: Set(expected)) else { throw RecordingError("Unexpected recording file") }
+    return Scenario.allCases.filter { !files.contains($0.id + ".json") }
 }

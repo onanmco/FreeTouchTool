@@ -7,10 +7,11 @@ struct Capture {
     var firstTime: Double?
     var release: UInt64?
     var events: [RecordingEvent] = []
-    var live = Playback(preferences: SwipeConfiguration().preferences)
+    var live: Playback
     var overflow = false
 
-    init(start: UInt64) {
+    init(start: UInt64, scenario: Scenario) {
+        live = Playback(preferences: scenario.configuration.preferences)
         self.start = start
         idleSince = start
     }
@@ -45,7 +46,8 @@ struct Capture {
     func fixture(for scenario: Scenario, at now: UInt64) throws -> Fixture {
         guard !overflow else { throw RecordingError("Recording buffer full") }
         guard firstTime != nil else { throw RecordingError("No contacts received") }
-        return Fixture(id: scenario.id, source: .physical, scenario: scenario, durationNs: now - start,
+        return Fixture(id: scenario.id, source: .physical, scenario: scenario,
+                       configuration: scenario.configuration, durationNs: now - start,
                        interrupted: !finished(at: now), events: events, expected: scenario.expected)
     }
 }

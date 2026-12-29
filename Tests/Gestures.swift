@@ -39,7 +39,7 @@ private func play(_ moves: [[Frame]], sensitivity: Double = 1,
     return output
 }
 
-private func moves(for gesture: Gesture) -> [[Frame]] {
+func moves(for gesture: Gesture) -> [[Frame]] {
     switch gesture {
     case .tap3: [movement(3)]
     case .tap4: [movement(4)]

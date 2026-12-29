@@ -18,12 +18,24 @@ private func synthetic(_ scenario: Scenario) -> Fixture {
 
 @Test(arguments: Scenario.allCases)
 func repeatPlayback(_ scenario: Scenario) throws {
-    let input = synthetic(scenario)
+    let input = simulatedGesture(scenario)
+    try verifyMappings(input)
     let decoded = try Fixture.decode(input.encoded())
     #expect(input == decoded)
-    let result = try replay(decoded, repetitions: 100)
+    var capture = Capture(start: 0, scenario: scenario)
+    _ = capture.arm(at: quietNs)
+    for event in decoded.events {
+        let packet = ContactPacket(time: 123456 + event.contactTime, sourceFrame: event.sourceFrame,
+                                   samples: event.contacts)
+        capture.receive(event.seq, packet, makeFrame(packet), at: quietNs + event.atNs)
+    }
+    let end = quietNs + decoded.durationNs
+    capture.live.advance(to: end)
+    let saved = try capture.fixture(for: scenario, at: end)
+    let roundTrip = try Fixture.decode(saved.encoded())
+    let result = try replay(roundTrip)
     #expect(result.outcome == input.expected)
-    #expect(result.trace == (try replay(input)).trace)
+    #expect(result.trace == capture.live.trace)
 }
 
 @Test func rejectInvalidRecordings() throws {
@@ -49,21 +61,17 @@ func repeatPlayback(_ scenario: Scenario) throws {
 
 @Test func reviewedRecordings() throws {
     let directory = try #require(Bundle.module.url(forResource: "Fixtures", withExtension: nil))
-    let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
-        .filter { $0.pathExtension == "json" }
-    #expect(files.count == Scenario.allCases.count)
-    for scenario in Scenario.allCases {
-        let url = directory.appendingPathComponent(scenario.id + ".json")
-        let fixture = try Fixture.decode(Data(contentsOf: url))
-        #expect(fixture.source == .physical)
-        #expect(fixture.scenario == scenario)
-        #expect(try replay(fixture, repetitions: 100).outcome == scenario.expected)
+    let missing = try missingRecordings(in: directory)
+    #expect(missing.isEmpty, "Run make gesture-record once. Missing \(missing.map(\.rawValue))")
+    for scenario in Scenario.allCases where !missing.contains(scenario) {
+        let fixture = try physicalRecording(scenario, in: directory)
+        try verifyMappings(fixture)
     }
 }
 
-@Test(arguments: Scenario.allCases)
+@Test(arguments: [Scenario.down3, .scroll])
 func captureAndReplay(_ scenario: Scenario) throws {
-    var capture = Capture(start: 0)
+    var capture = Capture(start: 0, scenario: scenario)
     let frames = synthetic(scenario).events
     func deliver(_ index: Int, _ seq: Int, _ ns: UInt64) {
         let event = frames[index]
@@ -96,4 +104,50 @@ func captureAndReplay(_ scenario: Scenario) throws {
     #expect(capture.live.outcome == scenario.expected)
     deliver(0, packetLimit, end)
     #expect(throws: RecordingError.self) { try capture.fixture(for: scenario, at: end) }
+}
+
+private func simulatedGesture(_ scenario: Scenario) -> Fixture {
+    guard let gesture = scenario.gesture else { return synthetic(.scroll) }
+    var events: [RecordingEvent] = []
+    var start = 0.0
+    for frames in moves(for: gesture) {
+        for frame in frames {
+            let time = start + frame.time
+            let samples = frame.contacts.map {
+                ContactSample(id: $0.id, state: 4, x: Float($0.x), y: Float($0.y))
+            }
+            events.append(RecordingEvent(seq: events.count, callbackSeq: events.count,
+                                         atNs: UInt64(time * 1e9), contactTime: time,
+                                         sourceFrame: 0, contacts: samples))
+        }
+        start += frames.last!.time + 0.1
+    }
+    return Fixture(id: scenario.id, source: .synthetic, scenario: scenario,
+                   configuration: scenario.configuration, durationNs: events.last!.atNs + quietNs,
+                   events: events, expected: scenario.expected)
+}
+
+@Test func gestureInventory() {
+    let gestures = Scenario.allCases.compactMap(\.gesture)
+    #expect(Set(gestures) == Set(Gesture.allCases))
+    #expect(gestures.count + 1 == Scenario.allCases.count)
+}
+
+private func verifyMappings(_ fixture: Fixture) throws {
+    let result = try replay(fixture, repetitions: 100)
+    #expect(result.outcome == fixture.expected, "\(fixture.id)")
+    for action in [Action.minimize, .close, .zoom, .shortcut(.minimize)] {
+        let mappings = Gesture.allCases.map { Mapping(gesture: $0, action: action) }
+        let prefs = Preferences(mappings: mappings)
+        let expected = fixture.scenario.gesture.map { [GestureDecision($0, prefs)] } ?? []
+        let decisions = playRecording(fixture, preferences: prefs).decisions
+        #expect(decisions == expected)
+        #expect(decisions.compactMap(\.action) == (fixture.scenario == .scroll ? [] : [action]))
+    }
+    var prefs = fixture.configuration.preferences
+    for index in prefs.mappings.indices { prefs.mappings[index].enabled = false }
+    #expect(playRecording(fixture, preferences: prefs).decisions.compactMap(\.action).isEmpty)
+    prefs = fixture.configuration.preferences
+    prefs.paused = true
+    #expect(playRecording(fixture, preferences: prefs).decisions.isEmpty)
 }

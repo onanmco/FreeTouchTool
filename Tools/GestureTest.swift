@@ -18,7 +18,7 @@ private func now() -> UInt64 { DispatchTime.now().uptimeNanoseconds }
     }
     guard !appRunning() else { fail("Quit FreeTouchTool before recording.", 3) }
     report("Keep fingers off the trackpad until Ready. Expected \(scenario.expected).")
-    var capture = Capture(start: now())
+    var capture = Capture(start: now(), scenario: scenario)
     observePacket = { sequence, packet, frame in
         capture.receive(sequence, packet, frame, at: now())
     }
@@ -27,8 +27,7 @@ private func now() -> UInt64 { DispatchTime.now().uptimeNanoseconds }
     defer { stop() }
     while now() - capture.start < 10_000_000_000 {
         if capture.arm(at: now()) {
-            report(scenario == .down3 ? "Ready — swipe down once with three fingers." :
-                                        "Ready — scroll once with two fingers.")
+            report("Ready — \(scenario.instruction)")
         }
         if capture.finished(at: now()) { break }
         RunLoop.main.run(until: Date().addingTimeInterval(0.01))
@@ -38,7 +37,7 @@ private func now() -> UInt64 { DispatchTime.now().uptimeNanoseconds }
     return capture
 }
 
-@MainActor private func record(_ scenario: Scenario) throws -> Bool {
+@MainActor private func record(_ scenario: Scenario, saveTo directory: URL? = nil) throws -> Bool {
     let capture = try capture(scenario)
     let fixture = try capture.fixture(for: scenario, at: now())
     let folder = URL(filePath: "build/Recordings").appendingPathComponent(UUID().uuidString)
@@ -50,9 +49,13 @@ private func now() -> UInt64 { DispatchTime.now().uptimeNanoseconds }
     let result = try replay(decoded, repetitions: 100)
     report("Replay ×100 \(result.outcome)")
     guard fixture == decoded, capture.live.trace == result.trace else {
-        fail("Live input and saved replay differ. Keep this file for review.", 1)
+        throw RecordingError("Live input and saved replay differ")
     }
-    return result.outcome == fixture.expected
+    guard result.outcome == fixture.expected else { return false }
+    if let directory {
+        try FileManager.default.copyItem(at: url, to: directory.appendingPathComponent(url.lastPathComponent))
+    }
+    return true
 }
 
 private func run(_ path: String, count: Int, trace: Bool) throws -> Bool {
@@ -68,6 +71,36 @@ private func run(_ path: String, count: Int, trace: Bool) throws -> Bool {
     return result.outcome == fixture.expected
 }
 
+private let recordings = URL(filePath: "Tests/Fixtures")
+
+@MainActor private func collectMissing() throws {
+    let missing = try missingRecordings(in: recordings)
+    let total = Scenario.allCases.count
+    for scenario in Scenario.allCases where !missing.contains(scenario) {
+        let fixture = try physicalRecording(scenario, in: recordings)
+        guard try replay(fixture).outcome == scenario.expected else {
+            throw RecordingError("Existing recording failed: \(scenario.id)")
+        }
+    }
+    for (index, scenario) in missing.enumerated() {
+        while true {
+            report("[\(total - missing.count + index + 1)/\(total)] \(scenario.instruction)")
+            report("Press Return to record, or type q to save progress and quit.")
+            guard readLine() == "" else { fail("Progress saved. Reopen to resume.", 3) }
+            do {
+                if try record(scenario, saveTo: recordings) {
+                    report("Saved \(scenario.id)")
+                    break
+                }
+                report("Unexpected gesture. Please retry.")
+            } catch let error as RecordingError {
+                report("\(error). Please retry.")
+            }
+        }
+    }
+    report("All \(total) recordings collected.")
+}
+
 @main
 struct GestureTest {
     @MainActor static func main() {
@@ -75,15 +108,9 @@ struct GestureTest {
         do {
             switch args.first {
             case "record" where args.count == 1:
-                var passed = true
-                for scenario in Scenario.allCases {
-                    report("Press Return to record \(scenario.rawValue), or type q to stop.")
-                    guard readLine() == "" else { fail("Recording cancelled", 3) }
-                    if try !record(scenario) { passed = false }
-                }
-                if !passed { fail("Unexpected result", 1) }
+                try collectMissing()
             case "record" where args.count == 3 && args[1] == "--gesture":
-                guard let scenario = Scenario(rawValue: args[2]) else { fail("Use down3 or scroll", 2) }
+                guard let scenario = Scenario(rawValue: args[2]) else { fail("Unknown gesture", 2) }
                 if try !record(scenario) { fail("Unexpected result", 1) }
             case "replay" where args.count >= 2:
                 let trace = args.contains("--trace")
@@ -94,13 +121,18 @@ struct GestureTest {
                 } else if args.count != 2 { fail("Invalid replay arguments", 2) }
                 if try !run(args[1], count: count, trace: trace) { fail("Unexpected result", 1) }
             case "run-all" where args.count == 1:
+                let missing = try missingRecordings(in: recordings)
                 var passed = true
-                for scenario in Scenario.allCases {
-                    if try !run(scenario.id, count: 100, trace: false) { passed = false }
+                for scenario in Scenario.allCases where !missing.contains(scenario) {
+                    let fixture = try physicalRecording(scenario, in: recordings)
+                    let result = try replay(fixture, repetitions: 100)
+                    report("\(scenario.id) ×100 expected \(fixture.expected), observed \(result.outcome)")
+                    if result.outcome != fixture.expected { passed = false }
                 }
+                if !missing.isEmpty { fail("Missing recordings: \(missing.map(\.rawValue))", 2) }
                 if !passed { fail("Unexpected result", 1) }
             default:
-                fail("Use record [--gesture down3|scroll], replay ID|FILE [--repeat N] [--trace], or run-all", 2)
+                fail("Use record [--gesture ID], replay ID|FILE [--repeat N] [--trace], or run-all", 2)
             }
         } catch let error as TrackpadError {
             fail(error.message, 3)
