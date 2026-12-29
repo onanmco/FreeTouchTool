@@ -33,9 +33,9 @@ struct Capture {
         events.append(RecordingEvent(seq: events.count, callbackSeq: sequence, atNs: now - start,
                                      contactTime: packet.time - (firstTime ?? packet.time),
                                      sourceFrame: packet.sourceFrame, contacts: packet.samples))
-        live.receive(frame)
+        live.receive(frame, at: now - start)
         if !empty { release = nil }
-        else if release == nil && live.recognition.lastRelease.isFinite { release = now }
+        else if release == nil && live.session.lastRelease.isFinite { release = now }
     }
 
     func finished(at now: UInt64) -> Bool {

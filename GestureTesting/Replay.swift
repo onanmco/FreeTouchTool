@@ -1,43 +1,60 @@
 import Foundation
 
 struct Decision: Equatable {
-    let fingers: Int?
-    let gestures: [Gesture]
-    let actions: [Action]
+    let atNs: UInt64
+    let fingers: Int? // A timer has no contact frame.
+    let decisions: [GestureDecision]
 }
 
-// The first two scenarios enable only down3. No single tap can be deferred.
 struct Playback {
-    var recognition = Recognition()
+    var session = GestureSession()
     var trace: [Decision] = []
     let preferences: Preferences
+    private(set) var deadline: UInt64?
 
-    mutating func receive(_ frame: Frame?) {
-        let gestures = frame.map {
-            recognize($0, state: &recognition, sensitivity: preferences.sensitivity,
-                      enabled: Set(preferences.mappings.filter(\.enabled).map(\.gesture)))
-        } ?? []
-        trace.append(Decision(fingers: frame?.contacts.count, gestures: gestures,
-                              actions: gestures.compactMap(preferences.action)))
+    // A timer wins ties with a frame delivered at the same instant.
+    mutating func advance(to now: UInt64) {
+        guard let due = deadline, due <= now, let token = session.timer else { return }
+        deadline = nil
+        let decision = session.expire(token, preferences: preferences)
+        trace.append(Decision(atNs: due, fingers: nil, decisions: [decision].compactMap { $0 }))
     }
 
+    mutating func receive(_ frame: Frame?, at now: UInt64) {
+        advance(to: now)
+        guard let frame else { return }
+        let previous = session.timer
+        let decisions = session.receive(frame, preferences: preferences)
+        trace.append(Decision(atNs: now, fingers: frame.contacts.count, decisions: decisions))
+        if session.timer != previous {
+            deadline = session.timer == nil ? nil : now + UInt64(doubleInterval * 1_000_000_000)
+        }
+    }
+
+    var decisions: [GestureDecision] { trace.flatMap(\.decisions) }
     var outcome: Outcome {
-        Outcome(gestures: trace.flatMap(\.gestures).map { String(describing: $0) },
-                actions: trace.flatMap(\.actions).map { String(describing: $0) })
+        Outcome(gestures: decisions.map { String(describing: $0.gesture) },
+                actions: decisions.compactMap(\.action).map { String(describing: $0) })
     }
+}
+
+func playRecording(_ fixture: Fixture, preferences: Preferences) -> Playback {
+    var playback = Playback(preferences: preferences)
+    for event in fixture.events { playback.receive(makeFrame(event.packet), at: event.atNs) }
+    playback.advance(to: fixture.durationNs)
+    return playback
 }
 
 func replay(_ fixture: Fixture, repetitions: Int = 1) throws -> Playback {
     try fixture.validate()
     guard repetitions > 0 else { throw RecordingError("Repeat count must be positive") }
-    func run() -> Playback {
-        var playback = Playback(preferences: fixture.configuration.preferences)
-        for event in fixture.events { playback.receive(makeFrame(event.packet)) }
-        return playback
-    }
-    let first = run()
+    let prefs = fixture.configuration.preferences
+    let first = playRecording(fixture, preferences: prefs)
+    guard first.deadline == nil else { throw RecordingError("Unresolved tap") }
     for index in 1..<repetitions {
-        guard run().trace == first.trace else { throw RecordingError("Trace changed on run \(index + 1)") }
+        guard playRecording(fixture, preferences: prefs).trace == first.trace else {
+            throw RecordingError("Trace changed on run \(index + 1)")
+        }
     }
     return first
 }

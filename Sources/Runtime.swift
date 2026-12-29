@@ -24,7 +24,7 @@ struct Preview {
 @MainActor let preferences = CurrentValueSubject<Preferences, Never>(.load())
 @MainActor let status = CurrentValueSubject<DeviceStatus, Never>(.connecting)
 @MainActor let preview = CurrentValueSubject<Preview, Never>(Preview())
-@MainActor private var recognition = Recognition()
+@MainActor private var session = GestureSession()
 @MainActor private var expiry: DispatchWorkItem?
 @MainActor private var disconnect: (() -> Void)?
 @MainActor private var retry: DispatchWorkItem?
@@ -36,7 +36,7 @@ struct Preview {
 private func resetRecognition() {
     expiry?.cancel()
     expiry = nil
-    recognition = Recognition()
+    session.reset()
     preview.value.fingers = []
     lastUpdate = -.infinity
 }
@@ -59,7 +59,8 @@ func updatePreferences(_ change: (inout Preferences) -> Void) {
 }
 
 @MainActor
-private func handle(_ gesture: Gesture) {
+private func handle(_ decision: GestureDecision) {
+    let gesture = decision.gesture
     guard !editing, !preferences.value.paused else { return }
     var info = preview.value
     info.lastGesture = gesture
@@ -67,7 +68,7 @@ private func handle(_ gesture: Gesture) {
     let mapping = preferences.value.mappings.first { $0.gesture == gesture }
     info.outcome = mapping == nil ? "No action assigned" : (mapping?.enabled == true ? "Checking action…" : "Disabled")
     preview.send(info)
-    guard let action = preferences.value.action(for: gesture) else { return }
+    guard let action = decision.action else { return }
     let count = info.count
     perform(action) { result in
         if preview.value.count == count { preview.value.outcome = result }
@@ -84,23 +85,22 @@ func receive(_ frame: Frame) {
         preview.value.fingers = frame.contacts
         lastUpdate = frame.time
     }
-    let oldTime = recognition.pending?.time
-    let prefs = preferences.value
-    let events = recognize(frame, state: &recognition, sensitivity: prefs.sensitivity,
-                           enabled: Set(prefs.mappings.filter(\.enabled).map(\.gesture)))
-    for gesture in events { handle(gesture) }
-    if oldTime != recognition.pending?.time {
-        expiry?.cancel()
-        if recognition.pending != nil {
-            let original = NSWorkspace.shared.frontmostApplication
-            let task = DispatchWorkItem {
-                if let single = expireTap(&recognition),
-                   original == NSWorkspace.shared.frontmostApplication { handle(single) }
-            }
-            expiry = task
-            DispatchQueue.main.asyncAfter(deadline: .now() + doubleInterval, execute: task)
+    let previous = session.timer
+    let decisions = session.receive(frame, preferences: preferences.value)
+    for decision in decisions { handle(decision) }
+    guard previous != session.timer else { return }
+    expiry?.cancel()
+    expiry = nil
+    guard let token = session.timer else { return }
+    let original = NSWorkspace.shared.frontmostApplication
+    let task = DispatchWorkItem {
+        let sameFocus = original == NSWorkspace.shared.frontmostApplication
+        if let single = session.expire(token, preferences: preferences.value, sameFocus: sameFocus) {
+            handle(single)
         }
     }
+    expiry = task
+    DispatchQueue.main.asyncAfter(deadline: .now() + doubleInterval, execute: task)
 }
 
 @MainActor
@@ -136,7 +136,7 @@ func launch() {
         MainActor.assumeIsolated {
             expiry?.cancel()
             expiry = nil
-            cancelOnFocusChange(&recognition)
+            session.focusChanged()
         }
     })
     observers.append(center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil,

@@ -34,6 +34,7 @@ private func now() -> UInt64 { DispatchTime.now().uptimeNanoseconds }
         RunLoop.main.run(until: Date().addingTimeInterval(0.01))
         guard !appRunning() else { throw RecordingError("FreeTouchTool opened during recording") }
     }
+    capture.live.advance(to: now() - capture.start)
     return capture
 }
 
@@ -60,8 +61,8 @@ private func run(_ path: String, count: Int, trace: Bool) throws -> Bool {
     let result = try replay(fixture, repetitions: count)
     report("\(fixture.id) (\(fixture.source)) ×\(count)\nExpected \(fixture.expected)\nReplay \(result.outcome)")
     if trace {
-        for (event, decision) in zip(fixture.events, result.trace) {
-            report("#\(event.seq) \(event.atNs) ns, contact time \(event.contactTime), \(decision)")
+        for decision in result.trace {
+            report(String(describing: decision))
         }
     }
     return result.outcome == fixture.expected

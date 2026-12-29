@@ -40,7 +40,7 @@ package: check
 
 verify: package
 
-GESTURE_SOURCES = $(CORE) Sources/Gestures.swift Sources/Preferences.swift \
+GESTURE_SOURCES = $(CORE) Sources/GestureSession.swift Sources/Gestures.swift Sources/Preferences.swift \
 	GestureTesting/Fixture.swift GestureTesting/Replay.swift GestureTesting/Recorder.swift Tools/GestureTest.swift
 
 .PHONY: gesture-test gesture-record gestures
