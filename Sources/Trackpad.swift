@@ -33,20 +33,17 @@ struct TrackpadError: LocalizedError {
 }
 
 @MainActor private var listener: (address: Int, receive: (Frame) -> Void)?
+private func sample(_ record: UnsafeRawPointer) -> ContactSample {
+    ContactSample(id: record.load(fromByteOffset: 16, as: Int32.self),
+                  state: record.load(fromByteOffset: 20, as: Int32.self),
+                  x: record.load(fromByteOffset: 32, as: Float.self),
+                  y: record.load(fromByteOffset: 36, as: Float.self))
+}
+
 private let callback: Callback = { device, records, count, time, _ in
     guard (0...32).contains(count), time.isFinite, count == 0 || records != nil else { return }
-    var contacts = [Contact]()
-    for index in 0..<Int(count) {
-        guard let record = records?.advanced(by: index * 96) else { return }
-        let state = record.load(fromByteOffset: 20, as: Int32.self)
-        guard state == 3 || state == 4 else { continue } // make contact or touching
-        let id = record.load(fromByteOffset: 16, as: Int32.self)
-        let x = Double(record.load(fromByteOffset: 32, as: Float.self))
-        let y = Double(record.load(fromByteOffset: 36, as: Float.self))
-        guard (-0.1...1.1).contains(x), (-0.1...1.1).contains(y) else { return }
-        contacts.append(Contact(id: id, x: x, y: y))
-    }
-    let frame = Frame(time: time, contacts: contacts.sorted { $0.id < $1.id })
+    let samples = (0..<Int(count)).lazy.map { sample(records!.advanced(by: $0 * 96)) }
+    guard let frame = makeFrame(time: time, samples: samples) else { return }
     let address = Int(bitPattern: device)
     DispatchQueue.main.async {
         if listener?.address == address { listener?.receive(frame) }

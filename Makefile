@@ -1,5 +1,5 @@
 SWIFTC = xcrun swiftc -swift-version 6 -O -target $(shell uname -m)-apple-macosx14.0
-CORE = Sources/Trackpad.swift Sources/Tap.swift
+CORE = Sources/ContactInput.swift Sources/Trackpad.swift Sources/Tap.swift
 
 build/probe: $(CORE) Tools/Probe.swift
 	mkdir -p build
