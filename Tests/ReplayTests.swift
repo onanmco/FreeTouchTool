@@ -47,10 +47,7 @@ func repeatPlayback(_ scenario: Scenario) throws {
     #expect(result.outcome.actions.isEmpty)
 }
 
-@Test(.enabled(if: Bundle.module.url(forResource: "Fixtures", withExtension: nil).map {
-    ((try? FileManager.default.contentsOfDirectory(atPath: $0.path)) ?? []).contains { $0.hasSuffix(".json") }
-} ?? true, "Waiting for the first reviewed physical recordings"))
-func reviewedRecordings() throws {
+@Test func reviewedRecordings() throws {
     let directory = try #require(Bundle.module.url(forResource: "Fixtures", withExtension: nil))
     let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
         .filter { $0.pathExtension == "json" }

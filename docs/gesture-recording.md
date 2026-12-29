@@ -35,8 +35,7 @@ The two names are `down3-typical-001.json` and `scroll-typical-001.json`.
 Run `make gestures` to check both, or use
 `build/gesture-test replay down3-typical-001 --repeat 100`.
 
-Until the first pair is reviewed, Swift Testing marks the physical test
-as skipped. The command `make gestures` requires both files. The synthetic
+Both `make check` and `make gestures` require the two reviewed files. The synthetic
 checks run independently. These two cases only enable the downward swipe.
 Replay uses contact timestamps directly and never sleeps. It checks action
 selection. Check real window changes separately in the signed release guide.
