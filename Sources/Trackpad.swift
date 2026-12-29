@@ -40,14 +40,35 @@ private func sample(_ record: UnsafeRawPointer) -> ContactSample {
                   y: record.load(fromByteOffset: 36, as: Float.self))
 }
 
-private let callback: Callback = { device, records, count, time, _ in
+#if RECORD_CONTACTS
+import os
+private let callbackIndex = OSAllocatedUnfairLock(initialState: 0)
+@MainActor var observePacket: ((Int, ContactPacket, Frame?) -> Void)?
+#endif
+
+private let callback: Callback = { device, records, count, time, source in
     guard (0...32).contains(count), time.isFinite, count == 0 || records != nil else { return }
     let samples = (0..<Int(count)).lazy.map { sample(records!.advanced(by: $0 * 96)) }
-    guard let frame = makeFrame(time: time, samples: samples) else { return }
     let address = Int(bitPattern: device)
+    #if RECORD_CONTACTS
+    let packet = ContactPacket(time: time, sourceFrame: source, samples: Array(samples))
+    callbackIndex.withLock { index in
+        guard index <= packetLimit else { return }
+        let sequence = index
+        index += 1
+        let frame = makeFrame(packet)
+        DispatchQueue.main.async {
+            guard listener?.address == address else { return }
+            observePacket?(sequence, packet, frame)
+            if let frame { listener?.receive(frame) }
+        }
+    }
+    #else
+    guard let frame = makeFrame(time: time, samples: samples) else { return }
     DispatchQueue.main.async {
         if listener?.address == address { listener?.receive(frame) }
     }
+    #endif
 }
 
 @MainActor
@@ -61,6 +82,9 @@ func startTrackpad(_ receive: @escaping (Frame) -> Void) throws -> () -> Void {
     let release = try symbol("MTDeviceRelease", (@convention(c) (Device) -> Void).self)
     guard let device = create() else { throw TrackpadError(message: "No default trackpad found.") }
     listener = (Int(bitPattern: device), receive)
+    #if RECORD_CONTACTS
+    callbackIndex.withLock { $0 = 0 }
+    #endif
     register(device, callback)
     let status = start(device, 0)
     let disconnect = {

@@ -63,3 +63,40 @@ func reviewedRecordings() throws {
         #expect(try replay(fixture, repetitions: 100).outcome == scenario.expected)
     }
 }
+
+@Test(arguments: Scenario.allCases)
+func captureAndReplay(_ scenario: Scenario) throws {
+    var capture = Capture(start: 0)
+    let frames = synthetic(scenario).events
+    func deliver(_ index: Int, _ seq: Int, _ ns: UInt64) {
+        let event = frames[index]
+        let packet = ContactPacket(time: 123456 + event.contactTime, sourceFrame: event.sourceFrame,
+                                   samples: event.contacts)
+        capture.receive(seq, packet, makeFrame(packet), at: ns)
+    }
+    deliver(0, 0, 0)
+    let held = capture.arm(at: quietNs)
+    #expect(!held)
+    deliver(2, 1, quietNs)
+    let early = capture.arm(at: 2 * quietNs - 1)
+    #expect(!early)
+    let ready = capture.arm(at: 2 * quietNs)
+    #expect(ready)
+    deliver(0, 2, 2 * quietNs)
+    let interrupted = try capture.fixture(for: scenario, at: 2 * quietNs)
+    #expect(interrupted.interrupted)
+    #expect(throws: RecordingError.self) { try interrupted.validate() }
+    deliver(1, 3, 2 * quietNs + 100_000_000)
+    deliver(2, 4, 2 * quietNs + 200_000_000)
+    let end = 3 * quietNs + 200_000_000
+    #expect(!capture.finished(at: end - 1))
+    #expect(capture.finished(at: end))
+    let saved = try capture.fixture(for: scenario, at: end)
+    #expect(saved.events.count == 3)
+    let decoded = try Fixture.decode(saved.encoded())
+    #expect(decoded == saved)
+    #expect(try replay(decoded).trace == capture.live.trace)
+    #expect(capture.live.outcome == scenario.expected)
+    deliver(0, packetLimit, end)
+    #expect(throws: RecordingError.self) { try capture.fixture(for: scenario, at: end) }
+}

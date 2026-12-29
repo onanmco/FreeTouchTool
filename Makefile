@@ -55,3 +55,19 @@ verify: manual
 
 report:
 	@Tools/report
+
+GESTURE_SOURCES = $(CORE) Sources/Gestures.swift Sources/Preferences.swift \
+	GestureTesting/Fixture.swift GestureTesting/Replay.swift GestureTesting/Recorder.swift Tools/GestureTest.swift
+
+.PHONY: gesture-test gesture-record gestures
+gesture-test: build/gesture-test
+
+build/gesture-test: $(GESTURE_SOURCES) Makefile
+	mkdir -p build
+	$(SWIFTC) -D RECORD_CONTACTS $(GESTURE_SOURCES) -o $@
+
+gesture-record: gesture-test
+	./build/gesture-test record
+
+gestures: gesture-test
+	./build/gesture-test run-all
